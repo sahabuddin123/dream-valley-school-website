@@ -260,11 +260,16 @@ class SettingsController extends Controller
         $secretKeys = ['turnstile_secret_key', 'captcha_secret_key', 'meta_capi_access_token'];
         $verificationKeys = ['gsc_verification_code', 'bing_verification_code'];
         foreach ($saveKeys as $k) {
-            $val = $request->input($k, null);
-            if (is_null($val)) continue; // keep existing if not provided
+            if (! $request->exists($k)) {
+                continue; // keep existing if field was not part of this submission
+            }
+            $val = $request->input($k);
             // Keep existing secret if left empty on form submit
             if (in_array($k, $secretKeys, true) && trim((string) $val) === '') {
                 continue;
+            }
+            if (is_null($val)) {
+                $val = '';
             }
             if (in_array($k, $verificationKeys, true)) {
                 $val = extractVerificationToken((string) $val);

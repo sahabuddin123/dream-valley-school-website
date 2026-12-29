@@ -47,6 +47,7 @@ class SeoController extends Controller
                 ['/students', 'monthly', '0.7'],
                 ['/governing-body', 'monthly', '0.8'],
                 ['/message-chairman', 'monthly', '0.8'],
+                ['/message-principle', 'monthly', '0.8'],
                 ['/class-routine', 'weekly', '0.8'],
                 ['/result-school', 'monthly', '0.7'],
                 ['/result-ssc', 'monthly', '0.7'],

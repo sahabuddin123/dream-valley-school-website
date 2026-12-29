@@ -437,11 +437,11 @@
             <div class="card-body">
                 <div class="mb-3">
                     <label class="form-label">Welcome Title</label>
-                    <input name="welcome_title" class="form-control" value="{{ old('welcome_title', $settings['welcome_title'] ?? 'Welcome to GFSC') }}" placeholder="e.g., Welcome to GFSC">
+                    <input name="welcome_title" class="form-control" value="{{ old('welcome_title', $settings['welcome_title'] ?? 'Welcome to Dream Valley School') }}" placeholder="e.g., Welcome to Dream Valley School">
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Welcome Title (English)</label>
-                    <input name="welcome_title_en" class="form-control" value="{{ old('welcome_title_en', $settings['welcome_title_en'] ?? '') }}" placeholder="e.g., Welcome to GFSC">
+                    <input name="welcome_title_en" class="form-control" value="{{ old('welcome_title_en', $settings['welcome_title_en'] ?? '') }}" placeholder="e.g., Welcome to Dream Valley School">
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Welcome Title (Bangla)</label>

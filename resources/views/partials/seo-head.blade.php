@@ -212,9 +212,10 @@ gtag('config', @json($tracking['ga4_measurement_id']));
 </script>
 @endif
 
-{{-- Meta Pixel + Optional Server-Side CAPI PageView Deduplication --}}
-@if($tracking['meta_pixel_active'])
+{{-- Meta Pixel & Server-Side CAPI PageView (with shared event_id deduplication) --}}
+@if($tracking['meta_pixel_active'] || $tracking['meta_capi_active'])
 @php $pageViewEventId = 'pv_' . \Illuminate\Support\Str::uuid()->toString(); @endphp
+@if($tracking['meta_pixel_active'])
 <script>
 !function(f,b,e,v,n,t,s)
 {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -226,7 +227,11 @@ s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
 fbq('init', @json($tracking['meta_pixel_id']));
 fbq('track', 'PageView', {}, {eventID: @json($pageViewEventId)});
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id={{ $tracking['meta_pixel_id'] }}&ev=PageView&noscript=1" alt=""></noscript>
+@endif
 @if($tracking['meta_capi_active'])
+<script>
 document.addEventListener('DOMContentLoaded', function() {
     fetch(@json(route('meta.capi.pageview')), {
         method: 'POST',
@@ -241,7 +246,6 @@ document.addEventListener('DOMContentLoaded', function() {
         })
     }).catch(function() {});
 });
-@endif
 </script>
-<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id={{ $tracking['meta_pixel_id'] }}&ev=PageView&noscript=1" alt=""></noscript>
+@endif
 @endif
