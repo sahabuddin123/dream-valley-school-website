@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AcademicHoliday;
-use App\Models\Event;
 use App\Models\Setting;
 use Illuminate\Http\Request;
 
@@ -32,19 +31,8 @@ class AcademicHolidayController extends Controller
         $totalHolidayDays = $holidays->where('is_active', true)->where('is_reserved', false)->sum('days');
         $reservedDays = $holidays->where('is_active', true)->where('is_reserved', true)->sum('days');
 
-        $calendarEvents = Event::with('category')
-            ->where('show_in_calendar', true)
-            ->where(function ($q) use ($year) {
-                $q->where('calendar_year', $year)->orWhereNull('calendar_year');
-            })
-            ->orderBy('sort_order')
-            ->orderBy('eventDate')
-            ->get();
-
         $calSettings = [
             'academic_calendar_year' => (string) $defaultYear,
-            'academic_calendar_note_bn' => Setting::get('academic_calendar_note_bn', ''),
-            'academic_calendar_note_en' => Setting::get('academic_calendar_note_en', ''),
         ];
 
         return view('admin.academic-holidays.index', compact(
@@ -53,7 +41,6 @@ class AcademicHolidayController extends Controller
             'holidays',
             'totalHolidayDays',
             'reservedDays',
-            'calendarEvents',
             'calSettings'
         ));
     }
@@ -113,17 +100,13 @@ class AcademicHolidayController extends Controller
     {
         $data = $request->validate([
             'academic_calendar_year' => 'required|integer|min:2020|max:2100',
-            'academic_calendar_note_bn' => 'nullable|string|max:1000',
-            'academic_calendar_note_en' => 'nullable|string|max:1000',
         ]);
 
         Setting::set('academic_calendar_year', (string) $data['academic_calendar_year']);
-        Setting::set('academic_calendar_note_bn', trim((string) ($data['academic_calendar_note_bn'] ?? '')));
-        Setting::set('academic_calendar_note_en', trim((string) ($data['academic_calendar_note_en'] ?? '')));
 
         return redirect()
             ->route('admin.academic-holidays.index', ['year' => $data['academic_calendar_year']])
-            ->with('success', 'Academic Calendar settings saved.');
+            ->with('success', 'Academic Calendar active year saved.');
     }
 
     private function validateHoliday(Request $request): array

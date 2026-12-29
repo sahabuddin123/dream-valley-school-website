@@ -28,13 +28,10 @@
                         @endif
                     </div>
                     <div class="flex-grow-1">
-                        <h5 class="mb-0">{{ $event->title }}</h5>
+                        <h5 class="mb-0">{{ $event->title_bn ?: $event->title }}@if($event->title_en && $event->title_en !== ($event->title_bn ?: $event->title)) <small class="text-muted fw-normal">({{ $event->title_en }})</small>@endif</h5>
                         <small class="text-muted">{{ optional($event->category)->categoryName }} • {{ $event->eventDate ? $event->eventDate->format('M d, Y') : 'No date' }}</small>
                     </div>
                     <div class="text-end">
-                        @if($event->show_in_calendar)
-                            <span class="badge bg-info text-dark">Calendar {{ $event->calendar_year ?: '' }}</span>
-                        @endif
                         @if($event->isHomepage)
                             <span class="badge bg-warning">Homepage</span>
                         @endif

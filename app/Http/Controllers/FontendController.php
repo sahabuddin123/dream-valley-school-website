@@ -332,7 +332,7 @@ class FontendController extends Controller
         return $this->renderView('frontend.pages.message-principle', compact('newses', 'founder'));
     }
 
-    // Academic calendar school (100% DB-driven from academic_holidays + events + settings)
+    // Academic calendar school (DB-driven Holiday List from academic_holidays)
     public function academic_calendar_school()
     {
         $newses = $this->getNewses();
@@ -346,22 +346,10 @@ class FontendController extends Controller
 
         $totalHolidayDays = (int) $holidays->where('is_reserved', false)->sum('days');
 
-        $academicEvents = Event::where('isActive', 1)
-            ->where('show_in_calendar', true)
-            ->where(function ($q) use ($calendarYear) {
-                $q->where('calendar_year', $calendarYear)->orWhereNull('calendar_year');
-            })
-            ->orderBy('sort_order')
-            ->orderBy('eventDate')
-            ->get();
-
-        $calendarNoteBn = (string) setting('academic_calendar_note_bn', '');
-        $calendarNoteEn = (string) setting('academic_calendar_note_en', '');
-
         return $this->renderManagedPage(
             'academic-calendar-school',
             'frontend.pages.academic-calender-school',
-            compact('newses', 'calendarYear', 'holidays', 'totalHolidayDays', 'academicEvents', 'calendarNoteBn', 'calendarNoteEn')
+            compact('newses', 'calendarYear', 'holidays', 'totalHolidayDays')
         );
     }
 

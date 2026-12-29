@@ -91,32 +91,6 @@
                     <label class="form-check-label" for="isHomepage">Show on Homepage</label>
                 </div>
 
-                <div class="border rounded p-3 mb-3 bg-light">
-                    <div class="form-check mb-2">
-                        <input type="hidden" name="show_in_calendar" value="0">
-                        <input type="checkbox" name="show_in_calendar" value="1" class="form-check-input" id="show_in_calendar" {{ old('show_in_calendar', $event->show_in_calendar) ? 'checked' : '' }}>
-                        <label class="form-check-label fw-semibold" for="show_in_calendar">Show in Academic Calendar (/calendar-school)</label>
-                    </div>
-                    <div class="row g-2">
-                        <div class="col-md-2">
-                            <label class="form-label small">Calendar Year</label>
-                            <input type="number" name="calendar_year" class="form-control form-control-sm" value="{{ old('calendar_year', $event->calendar_year ?? setting('academic_calendar_year', 2027)) }}">
-                        </div>
-                        <div class="col-md-2">
-                            <label class="form-label small">Sort Order</label>
-                            <input type="number" name="sort_order" class="form-control form-control-sm" value="{{ old('sort_order', $event->sort_order ?? 0) }}">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label small">Calendar Date Label (Bangla)</label>
-                            <input type="text" name="date_text_bn" class="form-control form-control-sm" value="{{ old('date_text_bn', $event->date_text_bn) }}" placeholder="যেমন: ৫ জানুয়ারি (মঙ্গলবার)">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label small">Calendar Date Label (English)</label>
-                            <input type="text" name="date_text_en" class="form-control form-control-sm" value="{{ old('date_text_en', $event->date_text_en) }}" placeholder="e.g., 05 January (Tuesday)">
-                        </div>
-                    </div>
-                </div>
-
                 <div class="mb-3 form-check">
                     <input type="hidden" name="isActive" value="0">
                     <input type="checkbox" name="isActive" value="1" class="form-check-input" id="isActive" {{ old('isActive', $event->isActive) ? 'checked' : '' }}>

@@ -6,15 +6,12 @@
 <div class="container-fluid px-2 px-md-4">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-2">
         <div>
-            <h2 class="mb-1"><i class="fas fa-calendar-alt"></i> Academic Calendar Management</h2>
-            <p class="text-muted small mb-0">Manage DB-driven Holiday List, Academic Events &amp; Monthly Collaboration Note shown on <a href="{{ route('calendar-school') }}" target="_blank">/calendar-school</a>.</p>
+            <h2 class="mb-1"><i class="fas fa-calendar-alt"></i> Academic Calendar (Holiday List)</h2>
+            <p class="text-muted small mb-0">Manage the DB-driven Holiday List shown on <a href="{{ route('calendar-school') }}" target="_blank">/calendar-school</a>. School events are managed separately in <a href="{{ route('admin.events.index') }}">Events</a>.</p>
         </div>
         <div class="d-flex flex-wrap gap-2">
             <a href="{{ route('admin.academic-holidays.create', ['year' => $year]) }}" class="btn btn-primary">
                 <i class="fas fa-plus"></i> Add Holiday
-            </a>
-            <a href="{{ route('admin.events.create') }}" class="btn btn-success">
-                <i class="fas fa-calendar-plus"></i> Add Academic Event
             </a>
         </div>
     </div>
@@ -34,31 +31,21 @@
         </div>
     @endif
 
-    {{-- Calendar Year & Monthly Note Settings --}}
+    {{-- Active Academic Year Setting --}}
     <div class="card mb-4">
         <div class="card-header bg-light fw-semibold">
-            <i class="fas fa-sliders-h me-1"></i> Active Academic Year &amp; Monthly Program Note
+            <i class="fas fa-sliders-h me-1"></i> Active Academic Calendar Year
         </div>
         <div class="card-body">
-            <form action="{{ route('admin.academic-holidays.settings') }}" method="POST">
+            <form action="{{ route('admin.academic-holidays.settings') }}" method="POST" class="row g-2 align-items-end">
                 @csrf
                 @method('PUT')
-                <div class="row g-3">
-                    <div class="col-md-2">
-                        <label class="form-label">Active Year</label>
-                        <input type="number" name="academic_calendar_year" class="form-control" min="2020" max="2100" value="{{ old('academic_calendar_year', $calSettings['academic_calendar_year']) }}" required>
-                    </div>
-                    <div class="col-md-5">
-                        <label class="form-label">Monthly Note (Bangla)</label>
-                        <input type="text" name="academic_calendar_note_bn" class="form-control" value="{{ old('academic_calendar_note_bn', $calSettings['academic_calendar_note_bn']) }}" placeholder="প্রত্যেক মাসের ১ম শনিবার — Teachers and Parents Collaboration।">
-                    </div>
-                    <div class="col-md-5">
-                        <label class="form-label">Monthly Note (English)</label>
-                        <input type="text" name="academic_calendar_note_en" class="form-control" value="{{ old('academic_calendar_note_en', $calSettings['academic_calendar_note_en']) }}" placeholder="Every 1st Saturday of the month — Teachers and Parents Collaboration.">
-                    </div>
+                <div class="col-md-3">
+                    <label class="form-label">Active Year</label>
+                    <input type="number" name="academic_calendar_year" class="form-control" min="2020" max="2100" value="{{ old('academic_calendar_year', $calSettings['academic_calendar_year']) }}" required>
                 </div>
-                <div class="mt-3 text-end">
-                    <button class="btn btn-sm btn-primary"><i class="fas fa-save me-1"></i> Save Calendar Settings</button>
+                <div class="col-md-4">
+                    <button class="btn btn-primary"><i class="fas fa-save me-1"></i> Save Active Year</button>
                 </div>
             </form>
         </div>
@@ -135,70 +122,6 @@
                         @empty
                             <tr>
                                 <td colspan="6" class="text-center text-muted py-4">No holidays added for {{ $year }} yet.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    {{-- Linked Academic Events from `events` DB table --}}
-    <div class="card mb-4">
-        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <div>
-                <h5 class="mb-0 d-inline"><i class="fas fa-calendar-check me-1 text-success"></i> Academic Events ({{ $year }})</h5>
-                <span class="badge bg-info text-dark ms-2">{{ $calendarEvents->count() }} Events from Events DB</span>
-            </div>
-            <a href="{{ route('admin.events.index') }}" class="btn btn-sm btn-outline-primary">
-                <i class="fas fa-external-link-alt me-1"></i> Manage All Events
-            </a>
-        </div>
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th style="width: 70px;" class="text-center">Order</th>
-                            <th>Event Title (Bangla / English)</th>
-                            <th>Calendar Date Label</th>
-                            <th class="text-center" style="width: 110px;">Status</th>
-                            <th class="text-end" style="width: 130px;">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($calendarEvents as $ev)
-                            <tr>
-                                <td class="text-center fw-semibold">{{ $ev->sort_order }}</td>
-                                <td>
-                                    <div class="fw-semibold">{{ $ev->title_bn ?: $ev->title }}</div>
-                                    <small class="text-muted">{{ $ev->title_en }}</small>
-                                </td>
-                                <td>
-                                    <div>{{ $ev->date_text_bn ?: ($ev->eventDate ? $ev->eventDate->format('d M Y') : '-') }}</div>
-                                    <small class="text-muted">{{ $ev->date_text_en }}</small>
-                                </td>
-                                <td class="text-center">
-                                    <span class="badge {{ $ev->isActive ? 'bg-success' : 'bg-secondary' }}">
-                                        {{ $ev->isActive ? 'Active' : 'Inactive' }}
-                                    </span>
-                                </td>
-                                <td class="text-end">
-                                    <a href="{{ route('admin.events.edit', $ev) }}" class="btn btn-sm btn-warning" title="Edit Event">
-                                        <i class="fas fa-edit"></i>
-                                    </a>
-                                    <form action="{{ route('admin.events.destroy', $ev) }}" method="POST" style="display:inline;">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button class="btn btn-sm btn-danger" onclick="return confirm('Delete this event?')" title="Delete Event">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="text-center text-muted py-4">No events marked for Academic Calendar ({{ $year }}). Edit any event and check "Show in Academic Calendar".</td>
                             </tr>
                         @endforelse
                     </tbody>
