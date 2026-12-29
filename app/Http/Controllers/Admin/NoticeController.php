@@ -6,6 +6,7 @@ use App\Models\Notice;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class NoticeController extends Controller
 {
@@ -57,11 +58,13 @@ class NoticeController extends Controller
         // Handle file upload
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
-            $filename = time() . '_' . $file->getClientOriginalName();
+            $base = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'notice';
+            $ext = strtolower($file->extension() ?: 'pdf');
+            $filename = time() . '_' . $base . '_' . Str::random(6) . '.' . $ext;
             $path = $file->storeAs('notices', $filename, 'public');
             
             $noticeData['attachment_path'] = $path;
-            $noticeData['attachment_original_name'] = $file->getClientOriginalName();
+            $noticeData['attachment_original_name'] = basename($file->getClientOriginalName());
             $noticeData['attachment_size'] = $file->getSize();
         }
 
@@ -111,11 +114,13 @@ class NoticeController extends Controller
             $notice->deleteAttachment();
 
             $file = $request->file('attachment');
-            $filename = time() . '_' . $file->getClientOriginalName();
+            $base = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'notice';
+            $ext = strtolower($file->extension() ?: 'pdf');
+            $filename = time() . '_' . $base . '_' . Str::random(6) . '.' . $ext;
             $path = $file->storeAs('notices', $filename, 'public');
             
             $noticeData['attachment_path'] = $path;
-            $noticeData['attachment_original_name'] = $file->getClientOriginalName();
+            $noticeData['attachment_original_name'] = basename($file->getClientOriginalName());
             $noticeData['attachment_size'] = $file->getSize();
         }
 

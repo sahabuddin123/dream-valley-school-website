@@ -74,7 +74,20 @@ class AdmissionController extends Controller
             $rules['category'][] = \Illuminate\Validation\Rule::in($allowedCategories);
         }
 
-        $data = $request->validate($rules);
+        $messages = [];
+        if (isTurnstileEnabled()) {
+            $rules['cf-turnstile-response'] = 'required|string';
+            $messages['cf-turnstile-response.required'] = 'Please complete the Cloudflare security check.';
+        }
+
+        $data = $request->validate($rules, $messages);
+
+        if (isTurnstileEnabled() && ! verifyTurnstileToken($request->input('cf-turnstile-response'), $request->ip())) {
+            return back()->withErrors([
+                'cf-turnstile-response' => 'Cloudflare Turnstile verification failed. Please try again.',
+            ])->withInput();
+        }
+        unset($data['cf-turnstile-response']);
 
         // Handle files
         if ($request->hasFile('student_photo')) {

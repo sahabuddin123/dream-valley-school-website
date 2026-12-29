@@ -331,19 +331,21 @@
                     <div class="row">
                         <div class="col-md-4 mb-3">
                             <label class="form-label">Student Photo</label>
-                            <input type="file" name="student_photo" class="form-control">
+                            <input type="file" name="student_photo" class="form-control" accept=".jpg,.jpeg,.png,.webp">
                         </div>
                         <div class="col-md-4 mb-3">
                             <label class="form-label">Guardian Photo</label>
-                            <input type="file" name="guardian_photo" class="form-control">
+                            <input type="file" name="guardian_photo" class="form-control" accept=".jpg,.jpeg,.png,.webp">
                         </div>
                         <div class="col-md-4 mb-3">
                             <label class="form-label">Upload Documents (multiple)</label>
-                            <input type="file" name="documents[]" class="form-control" multiple>
+                            <input type="file" name="documents[]" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx" multiple>
                         </div>
                     </div>
                 </div>
             </div>
+
+            @include('partials.turnstile')
 
             <div class="d-flex justify-content-start mb-5">
                 <button class="btn btn-lg text-light" style="background:var(--primary-color);">Submit Application</button>

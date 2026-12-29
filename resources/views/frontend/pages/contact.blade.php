@@ -1,6 +1,6 @@
 @extends('frontend.app')
 
-@section('title', 'যোগাযোগ - Green Future School & College')
+@section('title', 'যোগাযোগ - ড্রিম ভ্যালি স্কুল')
 
 @section('page_header_title', 'যোগাযোগ')
 @section('page_header_subtitle', '')
@@ -129,8 +129,10 @@
                                 @enderror
                             </div>
 
-                            <!-- reCAPTCHA -->
-                            @if (isCaptchaEnabled())
+                            <!-- Cloudflare Turnstile / Legacy reCAPTCHA -->
+                            @if (isTurnstileEnabled())
+                                @include('partials.turnstile')
+                            @elseif (isCaptchaEnabled())
                                 <div class="mb-3">
                                     {!! NoCaptcha::renderJs() !!}
                                     {!! NoCaptcha::display() !!}

@@ -117,7 +117,7 @@ class FontendController extends Controller
     public function notice_search(Request $request)
     {
         $newses = $this->getNewses();
-        $searchTerm = $request->input('search');
+        $searchTerm = mb_substr(trim((string) $request->input('search', '')), 0, 200);
 
         $notices = Notice::whereNotNull('published_at')
             ->where('title', 'LIKE', '%' . $searchTerm . '%')
@@ -390,13 +390,22 @@ class FontendController extends Controller
         $messages = [];
 
         // Add captcha validation only if enabled
-        if (isCaptchaEnabled()) {
+        if (isTurnstileEnabled()) {
+            $rules['cf-turnstile-response'] = 'required|string';
+            $messages['cf-turnstile-response.required'] = 'Please complete the Cloudflare security check.';
+        } elseif (isCaptchaEnabled()) {
             $rules['g-recaptcha-response'] = 'required|captcha';
             $messages['g-recaptcha-response.required'] = 'Please verify the reCAPTCHA.';
             $messages['g-recaptcha-response.captcha'] = 'reCAPTCHA verification failed. Please try again.';
         }
 
         $validated = $request->validate($rules, $messages);
+
+        if (isTurnstileEnabled() && ! verifyTurnstileToken($request->input('cf-turnstile-response'), $request->ip())) {
+            return back()->withErrors([
+                'cf-turnstile-response' => 'Cloudflare Turnstile verification failed. Please try again.',
+            ])->withInput();
+        }
 
         // Here you can save to database or send email
         // For now, just redirect back with success

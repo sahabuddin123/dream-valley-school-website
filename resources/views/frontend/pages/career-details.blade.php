@@ -217,6 +217,8 @@
                             @enderror
                         </div>
 
+                        @include('partials.turnstile')
+
                         <!-- Submit Button -->
                         <button type="submit" class="btn btn-primary w-100 mb-2" id="submitBtn">
                             <i class="fas fa-paper-plane"></i> Submit Application

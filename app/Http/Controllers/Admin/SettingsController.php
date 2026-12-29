@@ -11,7 +11,7 @@ class SettingsController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('auth');
+        $this->middleware(['auth', 'role:superadmin,admin']);
     }
 
     public function edit()
@@ -28,7 +28,8 @@ class SettingsController extends Controller
             'logo_light','logo_dark',
             // welcome section settings
             'welcome_title','welcome_description','welcome_button_text','welcome_button_link','welcome_image',
-            // captcha settings
+            // Cloudflare Turnstile & legacy captcha settings
+            'turnstile_enabled','turnstile_site_key','turnstile_secret_key',
             'captcha_enabled','captcha_site_key','captcha_secret_key',
             // complaint officers
             'complaint_officer_1_name','complaint_officer_1_phone',
@@ -96,14 +97,17 @@ class SettingsController extends Controller
             'footer_copyright' => 'nullable|string',
             'home_page_section' => 'nullable|string',
             'default_video' => 'nullable|file|mimes:mp4,avi,mov|max:200000',
-            'logo_light' => 'nullable|image|mimes:png,jpg,jpeg,svg|max:5120',
-            'logo_dark' => 'nullable|image|mimes:png,jpg,jpeg,svg|max:5120',
+            'logo_light' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:5120',
+            'logo_dark' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:5120',
             // welcome section validation
             'welcome_title' => 'nullable|string|max:255',
             'welcome_description' => 'nullable|string',
             'welcome_button_text' => 'nullable|string|max:255',
             'welcome_button_link' => 'nullable|string|max:100',
             'welcome_image' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:5120',
+            'turnstile_enabled' => 'nullable|in:0,1',
+            'turnstile_site_key' => 'nullable|string|max:500',
+            'turnstile_secret_key' => 'nullable|string|max:500',
             'captcha_enabled' => 'nullable|in:0,1',
             'captcha_site_key' => 'nullable|string|max:500',
             'captcha_secret_key' => 'nullable|string|max:500',
@@ -126,8 +130,8 @@ class SettingsController extends Controller
             if ($old && Storage::disk('public')->exists('uploads/settings/' . $old)) {
                 Storage::disk('public')->delete('uploads/settings/' . $old);
             }
-            $name = 'logo_light_' . time() . '.' . $file->getClientOriginalExtension();
-            Storage::disk('public')->put('uploads/settings/' . $name, file_get_contents($file));
+            $name = 'logo_light_' . time() . '.' . strtolower($file->extension() ?: 'png');
+            $file->storeAs('uploads/settings', $name, 'public');
             Setting::set('logo_light', $name);
         }
 
@@ -137,8 +141,8 @@ class SettingsController extends Controller
             if ($old && Storage::disk('public')->exists('uploads/settings/' . $old)) {
                 Storage::disk('public')->delete('uploads/settings/' . $old);
             }
-            $name = 'logo_dark_' . time() . '.' . $file->getClientOriginalExtension();
-            Storage::disk('public')->put('uploads/settings/' . $name, file_get_contents($file));
+            $name = 'logo_dark_' . time() . '.' . strtolower($file->extension() ?: 'png');
+            $file->storeAs('uploads/settings', $name, 'public');
             Setting::set('logo_dark', $name);
         }
 
@@ -148,8 +152,8 @@ class SettingsController extends Controller
             if ($old && Storage::disk('public')->exists('uploads/settings/' . $old)) {
                 Storage::disk('public')->delete('uploads/settings/' . $old);
             }
-            $name = 'default_video_' . time() . '.' . $file->getClientOriginalExtension();
-            Storage::disk('public')->put('uploads/settings/' . $name, file_get_contents($file));
+            $name = 'default_video_' . time() . '.' . strtolower($file->extension() ?: 'mp4');
+            $file->storeAs('uploads/settings', $name, 'public');
             Setting::set('default_video', $name);
         }
 
@@ -159,8 +163,8 @@ class SettingsController extends Controller
             if ($old && Storage::disk('public')->exists('uploads/settings/' . $old)) {
                 Storage::disk('public')->delete('uploads/settings/' . $old);
             }
-            $name = 'welcome_image_' . time() . '.' . $file->getClientOriginalExtension();
-            Storage::disk('public')->put('uploads/settings/' . $name, file_get_contents($file));
+            $name = 'welcome_image_' . time() . '.' . strtolower($file->extension() ?: 'jpg');
+            $file->storeAs('uploads/settings', $name, 'public');
             Setting::set('welcome_image', $name);
         }
 
@@ -180,14 +184,20 @@ class SettingsController extends Controller
             'complaint_officer_1_name','complaint_officer_1_phone',
             'complaint_officer_2_name','complaint_officer_2_phone',
             'complaint_officer_3_name','complaint_officer_3_phone',
-            // captcha settings
+            // Cloudflare Turnstile & legacy captcha settings
+            'turnstile_enabled','turnstile_site_key','turnstile_secret_key',
             'captcha_enabled','captcha_site_key','captcha_secret_key'
         ];
 
+        $secretKeys = ['turnstile_secret_key', 'captcha_secret_key'];
         foreach ($saveKeys as $k) {
             $val = $request->input($k, null);
             if (is_null($val)) continue; // keep existing if not provided
-            Setting::set($k, $val);
+            // Keep existing secret if left empty on form submit
+            if (in_array($k, $secretKeys, true) && trim((string) $val) === '') {
+                continue;
+            }
+            Setting::set($k, is_string($val) ? trim($val) : $val);
         }
 
         // dynamic option lists: classes, sections, categories - accept newline separated values

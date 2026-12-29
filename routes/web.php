@@ -33,7 +33,7 @@ Route::get('/student/{id?}', [FontendController::class, 'student_details'])->nam
 
 Route::get('/contact', [FontendController::class, 'contact'])->name('contact');
 
-Route::post('/contact', [FontendController::class, 'contact_submit'])->name('contact.submit');
+Route::post('/contact', [FontendController::class, 'contact_submit'])->middleware('throttle:public-form')->name('contact.submit');
 
 Route::get('/class-routine', [FontendController::class, 'class_routine'])->name('class-routine');
 
@@ -72,12 +72,12 @@ Route::get('/career/{id}', [FontendController::class, 'career_details'])->name('
 Route::get('/page/{slug}', [FontendController::class, 'page'])->name('page.show');
 
 // Note: Job applications stored in JobApplicationController
-Route::post('/job-applications', [\App\Http\Controllers\JobApplicationController::class, 'store'])->name('job-applications.store');
+Route::post('/job-applications', [\App\Http\Controllers\JobApplicationController::class, 'store'])->middleware('throttle:public-form')->name('job-applications.store');
 
 // Admissions (frontend)
 Route::get('/admission', [\App\Http\Controllers\AdmissionController::class, 'showForm'])->name('admission');
-Route::post('/admission', [\App\Http\Controllers\AdmissionController::class, 'store'])->name('admission.store');
-Route::post('/admission/check-status', [\App\Http\Controllers\AdmissionController::class, 'checkStatus'])->name('admission.check-status');
+Route::post('/admission', [\App\Http\Controllers\AdmissionController::class, 'store'])->middleware('throttle:public-form')->name('admission.store');
+Route::post('/admission/check-status', [\App\Http\Controllers\AdmissionController::class, 'checkStatus'])->middleware('throttle:public-form')->name('admission.check-status');
 // Download printable application form (by reference number)
 Route::get('/admission/{reference}/download', [\App\Http\Controllers\AdmissionController::class, 'downloadApplication'])->name('admission.download');
 
@@ -99,14 +99,14 @@ Route::get('gallery', [FontendController::class, 'gallery'])->name('gallery');
 Route::get('gallery-details/{id}', [FontendController::class, 'gallery_details'])->name('gallery-details');
 
 // Visitor tracking routes
-Route::post('/api/visitor/track', [\App\Http\Controllers\VisitorController::class, 'track'])->name('visitor.track');
-Route::get('/api/visitor/stats', [\App\Http\Controllers\VisitorController::class, 'getStats'])->name('visitor.stats');
+Route::post('/api/visitor/track', [\App\Http\Controllers\VisitorController::class, 'track'])->middleware('throttle:visitor-track')->name('visitor.track');
+Route::get('/api/visitor/stats', [\App\Http\Controllers\VisitorController::class, 'getStats'])->middleware('throttle:visitor-track')->name('visitor.stats');
 
 Route::get('/locale/{locale}', [\App\Http\Controllers\LanguageController::class, 'switchLocale'])->name('locale.switch');
 
 // Authentication routes (admin controllers / admin views)
 Route::get('login', [LoginController::class, 'showLoginForm'])->name('login');
-Route::post('login', [LoginController::class, 'login'])->name('login.post');
+Route::post('login', [LoginController::class, 'login'])->middleware('throttle:login')->name('login.post');
 Route::post('logout', [LoginController::class, 'logout'])->name('logout');
 
 // Admin routes

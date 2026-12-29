@@ -449,8 +449,76 @@
             </div>
         </div>
 
+        <div class="card mb-3 border-primary">
+            <div class="card-header d-flex justify-content-between align-items-center bg-primary text-white">
+                <span><i class="fas fa-shield-alt me-1"></i> Cloudflare Turnstile CAPTCHA</span>
+                @php
+                    $tsEnabled = (old('turnstile_enabled', $settings['turnstile_enabled'] ?? 0) == 1 || old('turnstile_enabled', $settings['turnstile_enabled'] ?? 0) === '1');
+                    $tsHasKeys = !empty($settings['turnstile_site_key']) && !empty($settings['turnstile_secret_key']);
+                @endphp
+                @if($tsEnabled && $tsHasKeys)
+                    <span class="badge bg-success">Active</span>
+                @elseif($tsEnabled)
+                    <span class="badge bg-warning text-dark">Enabled (Add Site &amp; Secret Keys)</span>
+                @else
+                    <span class="badge bg-secondary">Disabled</span>
+                @endif
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-12 mb-3">
+                        <div class="form-check form-switch">
+                            <input type="hidden" name="turnstile_enabled" value="0">
+                            <input class="form-check-input" type="checkbox" name="turnstile_enabled" id="turnstile_enabled" value="1" {{ $tsEnabled ? 'checked' : '' }} onchange="toggleTurnstileFields()">
+                            <label class="form-check-label fw-semibold" for="turnstile_enabled">
+                                Enable Cloudflare Turnstile on Admin Login, Contact, Admission &amp; Career Forms
+                            </label>
+                            <small class="form-text text-muted d-block mt-1">
+                                Turnstile only activates once both Site Key and Secret Key are saved (so you will not be locked out before adding keys).
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="turnstileFields" style="display: {{ ($tsEnabled || $tsHasKeys) ? 'block' : 'none' }};">
+                    <div class="alert alert-info py-2" role="alert">
+                        <strong>How to get Cloudflare Turnstile Keys:</strong>
+                        <ol class="mb-0 mt-1 small">
+                            <li>Open <a href="https://dash.cloudflare.com/?to=/:account/turnstile" target="_blank" rel="noopener">Cloudflare Dashboard → Turnstile</a></li>
+                            <li>Click <strong>Add widget</strong>, add <code>dreamvalleyschool.com</code> and <code>www.dreamvalleyschool.com</code>, and choose <strong>Managed</strong></li>
+                            <li>Copy the <strong>Site Key</strong> and <strong>Secret Key</strong> below and click <strong>Save Settings</strong></li>
+                        </ol>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Cloudflare Turnstile Site Key</label>
+                            <input type="text" name="turnstile_site_key" class="form-control" placeholder="0x4AAAAAAA..." value="{{ old('turnstile_site_key', $settings['turnstile_site_key'] ?? '') }}">
+                            <small class="form-text text-muted">Public Site Key shown in HTML widget</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Cloudflare Turnstile Secret Key</label>
+                            <div class="input-group">
+                                <input type="password" name="turnstile_secret_key" id="turnstile_secret_key" class="form-control" placeholder="{{ !empty($settings['turnstile_secret_key']) ? '•••••••• (Saved — leave blank to keep current)' : '0x4AAAAAAA...' }}" value="" autocomplete="new-password">
+                                <button type="button" class="btn btn-outline-secondary" onclick="toggleSecretVisibility('turnstile_secret_key', this)" title="Show/Hide">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <small class="form-text text-muted">
+                                @if(!empty($settings['turnstile_secret_key']))
+                                    <span class="text-success">A Secret Key is currently saved. Leave blank to keep it, or paste a new key to replace it.</span>
+                                @else
+                                    Private Secret Key verified server-side with Cloudflare
+                                @endif
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="card mb-3">
-            <div class="card-header">reCAPTCHA Security</div>
+            <div class="card-header">Legacy Google reCAPTCHA Security (Optional)</div>
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-12 mb-3">
@@ -459,36 +527,21 @@
                             <input type="hidden" name="captcha_enabled" value="0">
                             <input class="form-check-input" type="checkbox" name="captcha_enabled" id="captcha_enabled" value="1" {{ (old('captcha_enabled', $settings['captcha_enabled'] ?? 0) == 1 || old('captcha_enabled', $settings['captcha_enabled'] ?? 0) === '1') ? 'checked' : '' }} onchange="toggleCaptchaFields()">
                             <label class="form-check-label" for="captcha_enabled">
-                                Enable reCAPTCHA on Contact Form & Admin Login
+                                Enable Legacy Google reCAPTCHA (ignored when Cloudflare Turnstile is active)
                             </label>
-                            <small class="form-text text-muted d-block mt-2">
-                                When enabled, reCAPTCHA will be required on the contact form and admin login page. When disabled, no captcha will be used anywhere.
-                            </small>
                         </div>
                     </div>
                 </div>
 
                 <div id="captchaFields" style="display: {{ (old('captcha_enabled', $settings['captcha_enabled'] ?? 0) == 1 || old('captcha_enabled', $settings['captcha_enabled'] ?? 0) === '1') ? 'block' : 'none' }};">
-                    <div class="alert alert-info" role="alert">
-                        <strong>Get Your reCAPTCHA Keys:</strong>
-                        <ol class="mb-0 mt-2">
-                            <li>Visit: <a href="https://www.google.com/recaptcha/admin" target="_blank">https://www.google.com/recaptcha/admin</a></li>
-                            <li>Create a new site (Type: reCAPTCHA v2 → "I'm not a robot" Checkbox)</li>
-                            <li>Add your domain(s) to the list</li>
-                            <li>Copy your Site Key and Secret Key below</li>
-                        </ol>
-                    </div>
-
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Site Key (Public) *</label>
+                            <label class="form-label">Site Key (Public)</label>
                             <input type="text" name="captcha_site_key" class="form-control" placeholder="6Lc..." value="{{ old('captcha_site_key', $settings['captcha_site_key'] ?? '') }}">
-                            <small class="form-text text-muted">Paste your reCAPTCHA Site Key here</small>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Secret Key (Private) *</label>
-                            <input type="password" name="captcha_secret_key" class="form-control" placeholder="6Lc..." value="{{ old('captcha_secret_key', $settings['captcha_secret_key'] ?? '') }}" autocomplete="off">
-                            <small class="form-text text-muted">Paste your reCAPTCHA Secret Key here (keep it secret!)</small>
+                            <label class="form-label">Secret Key (Private)</label>
+                            <input type="password" name="captcha_secret_key" class="form-control" placeholder="{{ !empty($settings['captcha_secret_key']) ? '•••••••• (Saved — leave blank to keep)' : '6Lc...' }}" value="" autocomplete="new-password">
                         </div>
                     </div>
                 </div>
@@ -504,9 +557,27 @@
 @endsection
 
 <script>
+function toggleTurnstileFields() {
+    const checkbox = document.getElementById('turnstile_enabled');
+    const fields = document.getElementById('turnstileFields');
+    fields.style.display = checkbox.checked ? 'block' : 'none';
+}
 function toggleCaptchaFields() {
     const checkbox = document.getElementById('captcha_enabled');
     const fields = document.getElementById('captchaFields');
     fields.style.display = checkbox.checked ? 'block' : 'none';
+}
+function toggleSecretVisibility(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const icon = btn.querySelector('i');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
 }
 </script>

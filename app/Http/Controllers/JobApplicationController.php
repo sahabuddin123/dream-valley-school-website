@@ -14,14 +14,27 @@ class JobApplicationController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $rules = [
             'career_job_id' => 'required|exists:career_jobs,id',
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255',
             'phone' => 'required|string|max:20',
             'cover_letter' => 'required|string',
             'resume' => 'required|file|mimes:pdf,doc,docx|max:5120', // 5MB max
-        ]);
+        ];
+        $messages = [];
+        if (isTurnstileEnabled()) {
+            $rules['cf-turnstile-response'] = 'required|string';
+            $messages['cf-turnstile-response.required'] = 'Please complete the Cloudflare security check.';
+        }
+
+        $request->validate($rules, $messages);
+
+        if (isTurnstileEnabled() && ! verifyTurnstileToken($request->input('cf-turnstile-response'), $request->ip())) {
+            return back()->withErrors([
+                'cf-turnstile-response' => 'Cloudflare Turnstile verification failed. Please try again.',
+            ])->withInput();
+        }
 
         $job = CareerJob::findOrFail($request->career_job_id);
 

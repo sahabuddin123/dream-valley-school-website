@@ -40,8 +40,9 @@
                                 <div class="card-body">
                                     <div class="d-flex align-items-center mb-3">
                                         <div class="flex-shrink-0 me-3">
-                                            @if($student->student_photo)
-                                                <img src="{{ asset('storage/uploads/admissions/'.$student->student_photo) }}" alt="{{ $student->full_name_bn ?? $student->first_name }}" class="rounded-circle" style="width: 70px; height: 70px; object-fit: cover;">
+                                            @php $studentImgUrl = $student->student_photo ? publicStorageImageUrl('uploads/admissions/' . $student->student_photo) : null; @endphp
+                                            @if($studentImgUrl)
+                                                <img src="{{ $studentImgUrl }}" alt="{{ $student->full_name_bn ?? $student->first_name }}" class="rounded-circle" style="width: 70px; height: 70px; object-fit: cover;">
                                             @else
                                                 <div class="bg-light rounded-circle d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
                                                     <i class="fas fa-user-graduate text-secondary"></i>
@@ -57,7 +58,13 @@
                                     <p class="mb-2"><strong>শ্রেণী:</strong> {{ $student->class ?? 'অজানা' }}</p>
                                     <p class="mb-2"><strong>বিভাগ:</strong> {{ $department['title'] ?? 'অজানা' }}</p>
                                     <p class="mb-2"><strong>অভিভাবক:</strong> {{ $student->guardian_name ?? '-' }}</p>
-                                    <p class="mb-0"><strong>ফোন:</strong> {{ $student->student_mobile ?? $student->guardian_mobile ?? '-' }}</p>
+                                    @php
+                                        $rawPhone = (string) ($student->student_mobile ?? $student->guardian_mobile ?? '');
+                                        $maskedPhone = strlen($rawPhone) >= 6
+                                            ? substr($rawPhone, 0, 3) . str_repeat('*', max(3, strlen($rawPhone) - 6)) . substr($rawPhone, -3)
+                                            : ($rawPhone !== '' ? '***' : '-');
+                                    @endphp
+                                    <p class="mb-0"><strong>ফোন:</strong> {{ $maskedPhone }}</p>
                                 </div>
                             </div>
                         </div>

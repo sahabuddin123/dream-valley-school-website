@@ -92,7 +92,21 @@ class AdmissionController extends Controller
 
     public function downloadFile(Admission $admission, $file)
     {
-        $path = 'uploads/admissions/' . $file;
+        $safeFile = basename((string) $file);
+        if ($safeFile === '' || $safeFile !== (string) $file || str_contains($safeFile, '..')) {
+            abort(403, 'Invalid file path');
+        }
+
+        // Ensure the requested file actually belongs to this admission record
+        $allowed = array_filter(array_merge(
+            [$admission->student_photo, $admission->guardian_photo],
+            is_array($admission->documents) ? $admission->documents : []
+        ));
+        if (! in_array($safeFile, $allowed, true)) {
+            abort(404, 'File not found');
+        }
+
+        $path = 'uploads/admissions/' . $safeFile;
         if (! Storage::disk('public')->exists($path)) {
             return redirect()->back()->with('error', 'File not found');
         }
@@ -102,7 +116,8 @@ class AdmissionController extends Controller
             if (is_resource($stream)) fclose($stream);
         }, 200, [
             'Content-Type' => 'application/octet-stream',
-            'Content-Disposition' => 'attachment; filename="' . basename($file) . '"',
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Disposition' => 'attachment; filename="' . $safeFile . '"',
         ]);
     }
 
@@ -165,8 +180,8 @@ class AdmissionController extends Controller
             }
             // Store new photo
             $file = $request->file('student_photo');
-            $filename = 'student_' . $admission->id . '_' . time() . '.' . $file->getClientOriginalExtension();
-            Storage::disk('public')->put('uploads/admissions/' . $filename, file_get_contents($file));
+            $filename = 'student_' . $admission->id . '_' . time() . '.' . strtolower($file->extension() ?: 'jpg');
+            $file->storeAs('uploads/admissions', $filename, 'public');
             $validated['student_photo'] = $filename;
         }
 
@@ -177,8 +192,8 @@ class AdmissionController extends Controller
             }
             // Store new photo
             $file = $request->file('guardian_photo');
-            $filename = 'guardian_' . $admission->id . '_' . time() . '.' . $file->getClientOriginalExtension();
-            Storage::disk('public')->put('uploads/admissions/' . $filename, file_get_contents($file));
+            $filename = 'guardian_' . $admission->id . '_' . time() . '.' . strtolower($file->extension() ?: 'jpg');
+            $file->storeAs('uploads/admissions', $filename, 'public');
             $validated['guardian_photo'] = $filename;
         }
 

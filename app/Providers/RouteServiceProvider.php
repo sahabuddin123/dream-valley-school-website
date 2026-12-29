@@ -28,6 +28,32 @@ class RouteServiceProvider extends ServiceProvider
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
 
+        RateLimiter::for('login', function (Request $request) {
+            $email = strtolower(trim((string) $request->input('email')));
+            return [
+                Limit::perMinute(5)->by($email . '|' . $request->ip())->response(function (Request $request, array $headers) {
+                    $retryAfter = $headers['Retry-After'] ?? 60;
+                    return redirect()->back()
+                        ->withInput($request->only('email', 'remember'))
+                        ->withErrors(['email' => "Too many login attempts. Please try again in {$retryAfter} seconds."]);
+                }),
+                Limit::perMinute(15)->by('login-ip|' . $request->ip())->response(function (Request $request, array $headers) {
+                    $retryAfter = $headers['Retry-After'] ?? 60;
+                    return redirect()->back()
+                        ->withInput($request->only('email', 'remember'))
+                        ->withErrors(['email' => "Too many login requests from your IP. Please try again in {$retryAfter} seconds."]);
+                }),
+            ];
+        });
+
+        RateLimiter::for('public-form', function (Request $request) {
+            return Limit::perMinute(6)->by($request->ip());
+        });
+
+        RateLimiter::for('visitor-track', function (Request $request) {
+            return Limit::perMinute(30)->by($request->ip());
+        });
+
         $this->routes(function () {
             Route::middleware('api')
                 ->prefix('api')

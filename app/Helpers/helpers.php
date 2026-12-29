@@ -149,3 +149,68 @@ if (! function_exists('getCaptchaConfig')) {
         ];
     }
 }
+
+if (! function_exists('getTurnstileConfig')) {
+    /**
+     * Get Cloudflare Turnstile configuration from settings
+     */
+    function getTurnstileConfig(): array
+    {
+        $all = \App\Models\Setting::allCached();
+        $flag = (bool) ($all['turnstile_enabled'] ?? false);
+        $siteKey = trim((string) ($all['turnstile_site_key'] ?? ''));
+        $secretKey = trim((string) ($all['turnstile_secret_key'] ?? ''));
+
+        return [
+            'flag' => $flag,
+            'enabled' => $flag && $siteKey !== '' && $secretKey !== '',
+            'site_key' => $siteKey,
+            'secret_key' => $secretKey,
+        ];
+    }
+}
+
+if (! function_exists('isTurnstileEnabled')) {
+    /**
+     * True only when Turnstile is enabled AND both Site Key and Secret Key are configured.
+     */
+    function isTurnstileEnabled(): bool
+    {
+        return getTurnstileConfig()['enabled'];
+    }
+}
+
+if (! function_exists('verifyTurnstileToken')) {
+    /**
+     * Verify a Cloudflare Turnstile response token server-side.
+     */
+    function verifyTurnstileToken(?string $token, ?string $remoteIp = null): bool
+    {
+        $cfg = getTurnstileConfig();
+        if (! $cfg['enabled']) {
+            return true;
+        }
+        $token = trim((string) $token);
+        if ($token === '') {
+            return false;
+        }
+
+        try {
+            $payload = [
+                'secret' => $cfg['secret_key'],
+                'response' => $token,
+            ];
+            if (! empty($remoteIp)) {
+                $payload['remoteip'] = $remoteIp;
+            }
+            $response = \Illuminate\Support\Facades\Http::asForm()
+                ->timeout(8)
+                ->post('https://challenges.cloudflare.com/turnstile/v0/siteverify', $payload);
+
+            return $response->successful() && ($response->json('success') === true);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Cloudflare Turnstile verification error: ' . $e->getMessage());
+            return false;
+        }
+    }
+}

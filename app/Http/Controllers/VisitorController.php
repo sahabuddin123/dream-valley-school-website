@@ -12,10 +12,14 @@ class VisitorController extends Controller
      */
     public function track(Request $request)
     {
+        $validated = $request->validate([
+            'page_path' => 'nullable|string|max:255',
+        ]);
+
         // Get client IP address
         $ip = $request->ip();
-        $userAgent = $request->userAgent();
-        $pagePath = $request->input('page_path', $request->path());
+        $userAgent = mb_substr((string) $request->userAgent(), 0, 255);
+        $pagePath = $validated['page_path'] ?? mb_substr($request->path(), 0, 255);
 
         // Record the visitor
         Visitor::create([

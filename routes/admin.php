@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')
     ->name('admin.')
-    ->middleware(['web', 'auth'])
+    ->middleware(['web', 'auth', 'role:superadmin,admin'])
     ->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\HomeController::class, 'index'])->name('dashboard');
         
