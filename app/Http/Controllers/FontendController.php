@@ -97,7 +97,7 @@ class FontendController extends Controller
         $sliders = Slider::where('isActive', '=', '1')->get();
         $founders = Founder::where('isActive', '=', '1')->orderBy('position')->get();
         $teachers = Teacher::where('isActive', '=', '1')->where('isHomepage', '=', '1')->orderBy('position')->get();
-        $events = Event::where('isActive', '=', '1')->orderBy('eventDate', 'desc')->get();
+        $events = Event::with('category')->where('isActive', '=', '1')->where('isHomepage', '=', '1')->orderBy('eventDate', 'desc')->get();
         $albums = Album::where('is_active', 1)->orderBy('created_at', 'desc')->take(12)->get();
         $videos = \App\Models\Video::where('is_published', 1)->orderBy('order')->take(8)->get();
         try {
