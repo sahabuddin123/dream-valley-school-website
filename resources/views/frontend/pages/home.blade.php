@@ -150,8 +150,12 @@
 
             </div>
 
-            <!-- Teachers -->
-            <div class="row g-4 justify-content-center mt-4">
+            @if(isset($teachers) && $teachers->count())
+            <!-- Our Teachers -->
+            <div class="section-title mt-5">
+                <h2><i class="fas fa-chalkboard-user"></i> {{ app()->getLocale() === 'bn' ? 'আমাদের শিক্ষকবৃন্দ' : 'Our Teachers' }}</h2>
+            </div>
+            <div class="row g-4 justify-content-center">
                 @foreach ($teachers as $teacher)
                 <div class="col-lg-3 col-md-6 mb-4 aos-init aos-animate" data-aos="fade-up" data-aos-delay="100">
                     <div class="card border-0 shadow-sm h-100 text-center">
@@ -159,7 +163,7 @@
                             <div class="position-relative mb-3 mx-auto" style="width: 150px; height: 150px;">
                                 <img src="{{ publicStorageImageUrl($teacher->image, asset('frontend/assets/img/placeholders/profile-avatar.svg')) }}" alt="{{ $teacher->name }}"
                                     class="img-fluid shadow rounded"
-                                    style="width: 100%; height: auto; max-width:150px;max-height:150px;">
+                                    style="width: 100%; height: 100%; object-fit: cover; object-position: top;">
                             </div>
                             <h5 style="color: var(--primary-color);">{{ $teacher->name }}</h5>
                             <p class="text-muted small mb-2">{{ $teacher->designation }}</p>
@@ -172,6 +176,7 @@
                 @endforeach
 
             </div>
+            @endif
         </div>
     </section>
    @php
@@ -323,12 +328,11 @@
             <div class="row g-3">
                 @foreach($videos ?? [] as $video)
                     @php
-                        if ($video->thumbnail) {
-                            $thumb = asset('storage/' . $video->thumbnail);
-                        } else {
+                        $thumb = $video->thumbnail ? publicStorageImageUrl($video->thumbnail) : null;
+                        if (!$thumb) {
                             preg_match('/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]+)/', $video->youtube_url ?? '', $m);
                             $ytid = $m[1] ?? null;
-                            $thumb = $ytid ? 'https://img.youtube.com/vi/'.$ytid.'/hqdefault.jpg' : asset('frontend/assets/img/video-placeholder.png');
+                            $thumb = $ytid ? 'https://img.youtube.com/vi/'.$ytid.'/hqdefault.jpg' : asset('frontend/assets/img/placeholders/event-placeholder.svg');
                         }
                     @endphp
                     <div class="col-sm-6 col-md-4 col-lg-4">
@@ -477,10 +481,11 @@
             <div class="row g-4 gallery-container">
                 <!-- Campus Images -->
                 @foreach ($albums as $album)
+                    @php $albumImgUrl = publicStorageImageUrl($album->image, asset('frontend/assets/img/placeholders/event-placeholder.svg')); @endphp
                     <div class="col-sm-6 col-md-4 col-lg-3 gallery-item campus">
-                        <a href="{{ asset('storage/'.$album->image) }}" class="gallery-popup" title="{{ $album->title }}">
+                        <a href="{{ $albumImgUrl }}" class="gallery-popup" title="{{ $album->title }}">
                             <div class="gallery-card">
-                                <img src="{{ asset('storage/'.$album->image) }}" alt="{{ $album->title }}" class="img-fluid">
+                                <img src="{{ $albumImgUrl }}" alt="{{ $album->title }}" class="img-fluid">
                                 <div class="gallery-overlay">
                                     <div class="gallery-info">
                                         <h5>{{ $album->title }}</h5>
