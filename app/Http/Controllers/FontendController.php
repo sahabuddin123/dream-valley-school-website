@@ -141,9 +141,10 @@ class FontendController extends Controller
     public function events()
     {
         $newses = $this->getNewses();
-        $events = Event::where('isActive', 1)
+        $events = Event::with('category')
+            ->where('isActive', 1)
             ->orderBy('eventDate', 'DESC')
-            ->paginate(10);
+            ->paginate(24);
         return $this->renderView('frontend.pages.events', compact('events', 'newses'));
     }
 

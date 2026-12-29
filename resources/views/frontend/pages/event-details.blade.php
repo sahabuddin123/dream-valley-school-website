@@ -1,7 +1,7 @@
 @extends('frontend.app')
 
-@section('title', $event->title . ' - ড্রিম ভ্যালি স্কুল')
-@section('meta_description', \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($event->msg_bn ?: $event->msg ?? $event->title))), 160, ''))
+@section('title', $event->localized('title') . ' - ড্রিম ভ্যালি স্কুল')
+@section('meta_description', \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($event->localized('msg') ?? $event->localized('title')))), 160, ''))
 @section('og_type', 'article')
 @php
     $eventOgImg = publicStorageImageUrl($event->eventImage);
@@ -71,15 +71,15 @@
                     <div class="card shadow-sm mb-4">
                         <div class="card-header bg-white py-3">
                             <div class="d-md-flex justify-content-between align-items-center">
-                                <h3 class="mb-md-0 mb-2">{{ $event->title }}</h3>
+                                <h3 class="mb-md-0 mb-2">{{ $event->localized('title') }}</h3>
                                 <div>
                                     <span class="badge p-2 me-2" style="background-color: var(--dark-color);">
-                                        <i class="fas fa-newspaper me-1"></i>
+                                        <i class="{{ optional($event->category)->iconName ?: 'fas fa-newspaper' }} me-1"></i>
+                                        {{ optional($event->category)->localized('categoryName') }}
                                     </span>
                                     <span class="text-muted">
                                         <i class="far fa-calendar-alt me-1"></i>
-                                        Event Date
-                                        {{ date('F d, Y h:s A', strtotime($event->eventDate)) }}
+                                        {{ date('F d, Y', strtotime($event->eventDate)) }}
                                     </span>
                                 </div>
                             </div>
@@ -89,11 +89,11 @@
                                 @php $eventImgUrl = publicStorageImageUrl($event->eventImage); @endphp
                                 @if ($eventImgUrl)
                                     <p class="text-center"><img src="{{ $eventImgUrl }}"
-                                             alt="{{ $event->title }}" class="img-fluid rounded"><br></p>
+                                             alt="{{ $event->localized('title') }}" class="img-fluid rounded"><br></p>
                                 @endif
-                                <p>
-                                    {!! $event->msg !!}
-                                </p>
+                                <div>
+                                    {!! $event->localized('msg') !!}
+                                </div>
                             </div>
                             <div class="row">
                                 <div class="col-md-6 d-flex align-items-center">

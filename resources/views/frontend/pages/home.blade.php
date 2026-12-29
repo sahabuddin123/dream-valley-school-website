@@ -218,9 +218,9 @@
             <div class="category-filter">
                 <button class="btn btn-primary filter-btn" data-category="all"
                     style="background-color: var(--primary-color); border: none;">{{ app()->getLocale() === 'bn' ? 'সব' : 'All' }}</button>
-                @foreach ($events as $items)
+                @foreach ($events->pluck('category')->filter()->unique('id') as $cat)
                     <button class="btn btn-outline-secondary filter-btn"
-                        data-category="eventdata{{ $items->category_id }}">{{ $items->category->localized('categoryName') }}</button>
+                        data-category="eventdata{{ $cat->id }}">{{ $cat->localized('categoryName') }}</button>
                 @endforeach
 
             </div>
@@ -247,10 +247,10 @@
             </div>
 
             <div class="text-center mt-5">
-                <button class="btn"
+                <a href="{{ route('events') }}" class="btn"
                     style="background-color: var(--primary-color); color: white; border: none; padding: 12px 40px; font-weight: 600;">
                     <i class="fas fa-arrow-right"></i> {{ app()->getLocale() === 'bn' ? 'আরো ইভেন্ট দেখুন' : 'View More Events' }}
-                </button>
+                </a>
             </div>
         </div>
     </section>
