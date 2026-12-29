@@ -117,14 +117,18 @@ if (! function_exists('isCaptchaEnabled')) {
 
 if (! function_exists('publicStorageImageUrl')) {
     /**
-     * Return a public storage asset URL only when the file actually exists on disk,
+     * Return a cache-busted public storage asset URL only when the file actually exists on disk,
      * otherwise return the optional fallback URL.
      */
     function publicStorageImageUrl(?string $path, ?string $fallback = null): ?string
     {
         $clean = ltrim(trim((string) $path), '/');
-        if ($clean !== '' && \Illuminate\Support\Facades\Storage::disk('public')->exists($clean)) {
-            return asset('storage/' . $clean);
+        if ($clean !== '') {
+            $disk = \Illuminate\Support\Facades\Storage::disk('public');
+            if ($disk->exists($clean)) {
+                $version = $disk->lastModified($clean);
+                return asset('storage/' . $clean) . '?v=' . $version;
+            }
         }
 
         return $fallback;
