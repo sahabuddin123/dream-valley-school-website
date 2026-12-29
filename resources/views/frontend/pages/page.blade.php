@@ -25,7 +25,7 @@
                                         <img src="{{ asset('storage/' . $page->cover_image) }}" class="img-fluid mb-3"
                                             alt="{{ $page->localized('title') }}">
                                     @endif
-                                    <div class="history-content">{!! $page->localized('content') !!}</div>
+                                    <div class="history-content">{!! sanitizeRichHtml($page->localized('content')) !!}</div>
 
 
                                 </div>

@@ -206,6 +206,10 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     });
 
+function escMediaHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
 function loadFolders() {
     const foldersList = document.getElementById('foldersList');
     if (!foldersList) return;
@@ -218,12 +222,18 @@ function loadFolders() {
     .then(r => r.json())
     .then(data => {
         if (data.success && foldersList) {
-            const html = data.data.map(folder => `
-                <div class="list-group-item list-group-item-action cursor-pointer" onclick="navigateToFolder('${folder.path}')">
-                    <i class="bi bi-folder"></i> ${folder.name}
-                </div>
-            `).join('');
-            foldersList.innerHTML = html || '<p class="text-muted p-3 mb-0">No subfolders</p>';
+            foldersList.innerHTML = '';
+            if (!data.data || data.data.length === 0) {
+                foldersList.innerHTML = '<p class="text-muted p-3 mb-0">No subfolders</p>';
+                return;
+            }
+            data.data.forEach(folder => {
+                const el = document.createElement('div');
+                el.className = 'list-group-item list-group-item-action cursor-pointer';
+                el.innerHTML = '<i class="bi bi-folder"></i> ' + escMediaHtml(folder.name);
+                el.addEventListener('click', () => navigateToFolder(folder.path));
+                foldersList.appendChild(el);
+            });
         }
     })
     .catch(err => console.error('Error loading folders:', err));
@@ -256,22 +266,22 @@ function renderFiles(files) {
     const grid = document.getElementById('filesGrid');
     if (!grid || !files) return;
     
+    grid.innerHTML = '';
     if (files.length === 0) {
         grid.innerHTML = '<div class="col-12 text-center py-5 text-muted"><i class="bi bi-file-earmark" style="font-size: 3rem;"></i><p class="mt-3">No files in this folder</p></div>';
         return;
     }
 
-    grid.innerHTML = files.map(file => `
-        <div class="col-md-4 col-lg-3">
-            <div class="card h-100 cursor-pointer" onclick="selectFile('${file.path}', '${file.name}', '${file.url}', '${file.mime}')">
-                <div class="card-body text-center">
-                    ${getFileIcon(file.mime)}
-                    <h6 class="card-title mt-2 text-truncate" title="${file.name}">${file.name}</h6>
-                    <small class="text-muted">${formatBytes(file.size)}</small>
-                </div>
-            </div>
-        </div>
-    `).join('');
+    files.forEach(file => {
+        const col = document.createElement('div');
+        col.className = 'col-md-4 col-lg-3';
+        const card = document.createElement('div');
+        card.className = 'card h-100 cursor-pointer';
+        card.innerHTML = `<div class="card-body text-center">${getFileIcon(String(file.mime || ''))}<h6 class="card-title mt-2 text-truncate" title="${escMediaHtml(file.name)}">${escMediaHtml(file.name)}</h6><small class="text-muted">${escMediaHtml(formatBytes(file.size))}</small></div>`;
+        card.addEventListener('click', () => selectFile(file.path, file.name, file.url, file.mime));
+        col.appendChild(card);
+        grid.appendChild(col);
+    });
 }
 
 function getFileIcon(mime) {
@@ -294,29 +304,35 @@ function selectFile(path, name, url, mime) {
         return;
     }
     
+    const safeUrl = escMediaHtml(url);
+    const safeName = escMediaHtml(name);
+    const safeMime = escMediaHtml(mime);
     let preview = '';
 
-    if (mime.startsWith('image/')) {
-        preview = `<img src="${url}" class="img-fluid" style="max-height: 400px;">`;
-    } else if (mime.startsWith('video/')) {
-        preview = `<video controls style="width: 100%; max-height: 400px;"><source src="${url}" type="${mime}"></video>`;
+    if (String(mime).startsWith('image/')) {
+        preview = `<img src="${safeUrl}" class="img-fluid" style="max-height: 400px;">`;
+    } else if (String(mime).startsWith('video/')) {
+        preview = `<video controls style="width: 100%; max-height: 400px;"><source src="${safeUrl}" type="${safeMime}"></video>`;
     } else {
-        preview = `<div class="text-center py-5"><i class="bi bi-file-earmark" style="font-size: 4rem; color: #6c757d;"></i><p class="mt-3">${name}</p><p class="text-muted">${mime}</p></div>`;
+        preview = `<div class="text-center py-5"><i class="bi bi-file-earmark" style="font-size: 4rem; color: #6c757d;"></i><p class="mt-3">${safeName}</p><p class="text-muted">${safeMime}</p></div>`;
     }
 
     previewContent.innerHTML = `
         ${preview}
         <div class="mt-3">
-            <p><strong>Name:</strong> ${name}</p>
-            <p><strong>URL:</strong> <code>${url}</code></p>
-            <p><strong>Type:</strong> ${mime}</p>
+            <p><strong>Name:</strong> ${safeName}</p>
+            <p><strong>URL:</strong> <code>${safeUrl}</code></p>
+            <p><strong>Type:</strong> ${safeMime}</p>
             <div class="btn-group w-100" role="group">
-                <button type="button" class="btn btn-outline-secondary" onclick="copyToClipboard('${url}')">Copy URL</button>
-                <button type="button" class="btn btn-outline-secondary" onclick="renameFile()">Rename</button>
-                <button type="button" class="btn btn-outline-danger" onclick="deleteFile()">Delete</button>
+                <button type="button" class="btn btn-outline-secondary js-copy-url">Copy URL</button>
+                <button type="button" class="btn btn-outline-secondary js-rename-file">Rename</button>
+                <button type="button" class="btn btn-outline-danger js-delete-file">Delete</button>
             </div>
         </div>
     `;
+    previewContent.querySelector('.js-copy-url')?.addEventListener('click', () => copyToClipboard(url));
+    previewContent.querySelector('.js-rename-file')?.addEventListener('click', () => renameFile());
+    previewContent.querySelector('.js-delete-file')?.addEventListener('click', () => deleteFile());
     previewTitle.textContent = name;
     if (typeof bootstrap !== 'undefined') {
         new bootstrap.Modal(previewModal).show();

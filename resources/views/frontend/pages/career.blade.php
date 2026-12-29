@@ -118,7 +118,7 @@
                                     </span>
                                 </div>
 
-                                <p class="text-muted mb-3" style="font-size: 14px;">{!! Str::limit($job->description, 100) !!}</p>
+                                <p class="text-muted mb-3" style="font-size: 14px;">{{ Str::limit(strip_tags($job->description), 100) }}</p>
 
                                 @if ($job->salary_range)
                                     <p class="mb-2"><strong>Salary {{ $job->salary_range }} BDT</strong></p>

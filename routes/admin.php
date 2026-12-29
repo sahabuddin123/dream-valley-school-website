@@ -47,6 +47,7 @@ Route::prefix('admin')
         // Admissions
         Route::resource('admissions', \App\Http\Controllers\Admin\AdmissionController::class)->only(['index','show','destroy','edit','update']);
         Route::get('admissions/{admission}/download/{file}', [\App\Http\Controllers\Admin\AdmissionController::class, 'downloadFile'])->name('admissions.download');
+        Route::get('admissions/{admission}/file/{file}', [\App\Http\Controllers\Admin\AdmissionController::class, 'viewFile'])->name('admissions.file');
         Route::get('admissions/{admission}/pdf', [\App\Http\Controllers\Admin\AdmissionController::class, 'generatePdf'])->name('admissions.pdf');
         Route::get('job-applications/{jobApplication}/download-resume', [\App\Http\Controllers\Admin\JobApplicationController::class, 'downloadResume'])->name('job-applications.download-resume');
 

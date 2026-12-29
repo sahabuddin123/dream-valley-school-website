@@ -7,6 +7,7 @@
 
 <script>
 function updatePreview(file) {
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const previewContent = document.getElementById('preview-content');
     
     let preview = '';
@@ -14,7 +15,7 @@ function updatePreview(file) {
     if (file.isImage) {
         preview = `
             <div class="text-center mb-3">
-                <img src="${file.url}" alt="${file.name}" style="max-width: 100%; border-radius: 0.5rem;">
+                <img src="${esc(file.url)}" alt="${esc(file.name)}" style="max-width: 100%; border-radius: 0.5rem;">
             </div>
         `;
     } else {
@@ -31,20 +32,20 @@ function updatePreview(file) {
         <div class="card">
             <div class="card-body">
                 <small>
-                    <div class="mb-2"><strong>Name:</strong><br><span class="text-break">${file.name}</span></div>
-                    <div class="mb-2"><strong>Size:</strong> ${file.sizeFormatted}</div>
-                    <div class="mb-2"><strong>Type:</strong> ${file.extension.toUpperCase()}</div>
-                    <div class="mb-2"><strong>MIME:</strong> ${file.mimeType}</div>
-                    <div><strong>Uploaded:</strong> ${new Date(file.timestamp * 1000).toLocaleString()}</div>
+                    <div class="mb-2"><strong>Name:</strong><br><span class="text-break">${esc(file.name)}</span></div>
+                    <div class="mb-2"><strong>Size:</strong> ${esc(file.sizeFormatted)}</div>
+                    <div class="mb-2"><strong>Type:</strong> ${esc(String(file.extension || '').toUpperCase())}</div>
+                    <div class="mb-2"><strong>MIME:</strong> ${esc(file.mimeType)}</div>
+                    <div><strong>Uploaded:</strong> ${esc(new Date(file.timestamp * 1000).toLocaleString())}</div>
                 </small>
             </div>
         </div>
 
         <div class="mt-3 d-grid gap-2">
-            <a href="${file.url}" download class="btn btn-sm btn-secondary">
+            <a href="${esc(file.url)}" download class="btn btn-sm btn-secondary">
                 <i class="bi bi-download"></i> Download
             </a>
-            <button class="btn btn-sm btn-outline-primary" onclick="copyFileUrl('${file.url}')">
+            <button class="btn btn-sm btn-outline-primary js-copy-file-url">
                 <i class="bi bi-files"></i> Copy URL
             </button>
             <button class="btn btn-sm btn-outline-secondary" onclick="renameSelectedFile()">
@@ -57,6 +58,7 @@ function updatePreview(file) {
     `;
 
     previewContent.innerHTML = preview;
+    previewContent.querySelector('.js-copy-file-url')?.addEventListener('click', () => copyFileUrl(file.url));
 }
 
 function copyFileUrl(url) {

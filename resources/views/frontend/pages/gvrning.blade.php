@@ -62,7 +62,7 @@
                                 @endif
 
                                 @if(isset($page) && $page->localized('content'))
-                                    {!! $page->localized('content') !!}
+                                    {!! sanitizeRichHtml($page->localized('content')) !!}
                                 @else
                                     <p style="margin-right: 0px; margin-bottom: 0px; margin-left: 0px; background: transparent; padding: 0px; border: 0px; outline: 0px; vertical-align: top; text-align: justify; word-break: break-word; color: rgb(33, 37, 41);">
                                         <img src="" style="width: 835px;" data-filename="govorning body 2024-25.PNG"><br></p>

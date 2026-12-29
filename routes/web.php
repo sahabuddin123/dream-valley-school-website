@@ -78,8 +78,9 @@ Route::post('/job-applications', [\App\Http\Controllers\JobApplicationController
 Route::get('/admission', [\App\Http\Controllers\AdmissionController::class, 'showForm'])->name('admission');
 Route::post('/admission', [\App\Http\Controllers\AdmissionController::class, 'store'])->middleware('throttle:public-form')->name('admission.store');
 Route::post('/admission/check-status', [\App\Http\Controllers\AdmissionController::class, 'checkStatus'])->middleware('throttle:public-form')->name('admission.check-status');
-// Download printable application form (by reference number)
-Route::get('/admission/{reference}/download', [\App\Http\Controllers\AdmissionController::class, 'downloadApplication'])->name('admission.download');
+// Download printable application form & private photos (time-limited signed URL + throttled)
+Route::get('/admission/{reference}/download', [\App\Http\Controllers\AdmissionController::class, 'downloadApplication'])->middleware('throttle:public-form')->name('admission.download');
+Route::get('/admission/{reference}/file/{file}', [\App\Http\Controllers\AdmissionController::class, 'serveSignedFile'])->middleware(['signed', 'throttle:public-form'])->name('admission.file');
 
 // Notice
 Route::get('notice', [FontendController::class, 'notice'])->name('notice');

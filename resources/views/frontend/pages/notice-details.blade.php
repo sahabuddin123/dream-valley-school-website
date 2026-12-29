@@ -20,7 +20,7 @@
     ];
 @endphp
 @section('json_ld')
-<script type="application/ld+json">{!! json_encode($noticeSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+<script type="application/ld+json">{!! json_encode($noticeSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 @endsection
 
 @section('page_header_title', 'নোটিশ বিস্তারিত')
@@ -85,9 +85,9 @@
                                     <p class="text-center"><img src="{{ $noticeImgUrl }}"
                                              alt="{{ $notice->title }}" class="img-fluid"><br></p>
                                 @endif
-                                <p>
-                                    {!! $notice->content !!}
-                                </p>
+                                <div>
+                                    {!! sanitizeRichHtml($notice->content) !!}
+                                </div>
                             </div>
                             <div class="row">
                                 <div class="col-md-6 d-flex align-items-center">

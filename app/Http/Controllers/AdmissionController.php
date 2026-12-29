@@ -119,10 +119,16 @@ class AdmissionController extends Controller
             $data['documents'] = $docs;
         }
 
-        // generate unique 6-digit reference number (string, padded)
-        $generateRef = function () {
+        // Generate cryptographically secure non-guessable reference number (e.g., DVS-2026-A7K9P2Q4)
+        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        $generateRef = function () use ($alphabet) {
+            $year = date('Y');
             do {
-                $ref = str_pad((string) rand(0, 999999), 6, '0', STR_PAD_LEFT);
+                $token = '';
+                for ($i = 0; $i < 8; $i++) {
+                    $token .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+                }
+                $ref = "DVS-{$year}-{$token}";
             } while (\App\Models\Admission::where('reference_number', $ref)->exists());
             return $ref;
         };
@@ -130,6 +136,11 @@ class AdmissionController extends Controller
         $data['reference_number'] = $generateRef();
 
         $admission = Admission::create($data);
+        $signedDownloadUrl = \Illuminate\Support\Facades\URL::temporarySignedRoute(
+            'admission.download',
+            now()->addMinutes(30),
+            ['reference' => $admission->reference_number]
+        );
 
         // Server-side Meta Conversions API + deduplicated browser Lead event
         $eventId = 'lead_' . \Illuminate\Support\Str::uuid()->toString();
@@ -153,6 +164,7 @@ class AdmissionController extends Controller
         return redirect()->back()->with([
             'success' => 'Application submitted successfully.',
             'reference_number' => $data['reference_number'],
+            'download_url' => $signedDownloadUrl,
             'tracking_conversion_event' => [
                 'event_name' => 'Lead',
                 'event_id' => $eventId,
@@ -164,32 +176,91 @@ class AdmissionController extends Controller
     public function checkStatus(Request $request)
     {
         $request->validate([
-            'reference_number' => 'required|string|exists:admissions,reference_number',
+            'reference_number' => ['required', 'string', 'max:40', 'regex:/^[A-Za-z0-9\-]+$/'],
         ]);
 
-        $admission = Admission::where('reference_number', $request->reference_number)->first();
-        if (!$admission) {
+        $ref = trim((string) $request->input('reference_number'));
+        $admission = Admission::where('reference_number', $ref)->first();
+        if (! $admission) {
             return response()->json(['error' => 'Application not found.'], 404);
         }
 
+        $signedDownloadUrl = \Illuminate\Support\Facades\URL::temporarySignedRoute(
+            'admission.download',
+            now()->addMinutes(30),
+            ['reference' => $admission->reference_number]
+        );
+
         return response()->json([
             'found' => true,
-            'name' => $admission->first_name . ' ' . $admission->last_name,
+            'name' => trim(($admission->first_name ?? '') . ' ' . ($admission->last_name ?? '')),
             'class' => $admission->class,
             'status' => ucfirst($admission->status),
             'status_badge' => $this->getStatusBadge($admission->status),
             'applied_on' => $admission->created_at->format('M d, Y'),
-            'download_url' => route('admission.download', $admission->reference_number),
+            'download_url' => $signedDownloadUrl,
         ]);
     }
 
     /**
-     * Download printable application form by reference number (frontend)
+     * Download printable application form via time-limited signed URL (prevents unauthenticated enumeration)
      */
-    public function downloadApplication($reference)
+    public function downloadApplication(Request $request, $reference)
     {
+        if (! $request->hasValidSignature() && ! (auth()->check() && auth()->user()->hasRole(['superadmin', 'admin']))) {
+            abort(403, 'This application link has expired or is invalid. Please re-verify your reference number.');
+        }
+
         $admission = Admission::where('reference_number', $reference)->firstOrFail();
-        return view('admin.admissions.pdf', compact('admission'));
+
+        $studentPhotoUrl = $admission->student_photo
+            ? \Illuminate\Support\Facades\URL::temporarySignedRoute('admission.file', now()->addMinutes(15), [
+                'reference' => $admission->reference_number,
+                'file' => basename($admission->student_photo),
+            ])
+            : null;
+        $guardianPhotoUrl = $admission->guardian_photo
+            ? \Illuminate\Support\Facades\URL::temporarySignedRoute('admission.file', now()->addMinutes(15), [
+                'reference' => $admission->reference_number,
+                'file' => basename($admission->guardian_photo),
+            ])
+            : null;
+
+        return view('admin.admissions.pdf', compact('admission', 'studentPhotoUrl', 'guardianPhotoUrl'));
+    }
+
+    /**
+     * Serve an admission photo via short-lived signed URL (since /storage/uploads/admissions/ is blocked directly)
+     */
+    public function serveSignedFile(Request $request, $reference, $file)
+    {
+        $safeFile = basename((string) $file);
+        if ($safeFile === '' || $safeFile !== (string) $file || str_contains($safeFile, '..')) {
+            abort(403);
+        }
+
+        $admission = Admission::where('reference_number', $reference)->firstOrFail();
+        $allowed = array_filter([$admission->student_photo, $admission->guardian_photo]);
+        if (! in_array($safeFile, $allowed, true)) {
+            abort(404);
+        }
+
+        $path = 'uploads/admissions/' . $safeFile;
+        if (! Storage::disk('public')->exists($path)) {
+            abort(404);
+        }
+
+        $fullPath = Storage::disk('public')->path($path);
+        $mime = mime_content_type($fullPath) ?: 'application/octet-stream';
+        if (! in_array($mime, ['image/jpeg', 'image/png', 'image/webp', 'image/gif'], true)) {
+            abort(403);
+        }
+
+        return response()->file($fullPath, [
+            'Content-Type' => $mime,
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store, max-age=0',
+        ]);
     }
 
     private function getStatusBadge($status)

@@ -86,7 +86,7 @@
                             <div class="p-4" style="background-color: #f8f9fa;">
                                 <h4 style="color: var(--primary-color);">বার্তা</h4>
                                 <p class="mt-3" style="text-align: justify;">
-                                    {!! $teacher->msg ?? 'মেসেজ নেই' !!}
+                                    {!! sanitizeRichHtml($teacher->msg ?? 'মেসেজ নেই') !!}
                                 </p>
                             </div>
                         </div>

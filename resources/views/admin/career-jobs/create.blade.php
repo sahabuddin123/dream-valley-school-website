@@ -30,14 +30,14 @@
                 <div class="mb-3">
                     <label class="form-label">Job Description</label>
                     <!-- removed required attribute from textarea -->
-                    <textarea id="description" name="description" class="form-control" rows="5">{!! old('description') !!}</textarea>
+                    <textarea id="description" name="description" class="form-control" rows="5">{{ old('description') }}</textarea>
                     <div class="invalid-feedback d-none" id="descriptionError">Job Description is required.</div>
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label">Requirements</label>
                     <!-- removed required attribute from textarea -->
-                    <textarea id="requirements" name="requirements" class="form-control" rows="5">{!! old('requirements') !!}</textarea>
+                    <textarea id="requirements" name="requirements" class="form-control" rows="5">{{ old('requirements') }}</textarea>
                     <div class="invalid-feedback d-none" id="requirementsError">Requirements are required.</div>
                 </div>
 

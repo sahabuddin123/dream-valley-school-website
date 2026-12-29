@@ -15,7 +15,7 @@ class JobApplicationController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('auth');
+        $this->middleware(['auth', 'role:superadmin,admin']);
     }
 
     /**
@@ -60,7 +60,12 @@ class JobApplicationController extends Controller
             return redirect()->back()->with('error', 'No resume available for download.');
         }
 
-        $path = 'uploads/resumes/' . $jobApplication->resume;
+        $safeFile = basename((string) $jobApplication->resume);
+        if ($safeFile === '' || str_contains($safeFile, '..')) {
+            abort(403, 'Invalid resume path.');
+        }
+
+        $path = 'uploads/resumes/' . $safeFile;
         if (! Storage::disk('public')->exists($path)) {
             return redirect()->back()->with('error', 'Resume file not found.');
         }
@@ -70,17 +75,16 @@ class JobApplicationController extends Controller
             return redirect()->back()->with('error', 'Could not open resume file.');
         }
 
-        $mime = 'application/octet-stream';
-        $fileName = $jobApplication->resume;
-
         return response()->stream(function () use ($stream) {
             fpassthru($stream);
             if (is_resource($stream)) {
                 fclose($stream);
             }
         }, 200, [
-            'Content-Type' => $mime,
-            'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
+            'Content-Type' => 'application/octet-stream',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+            'Content-Disposition' => 'attachment; filename="' . str_replace(['"', "\r", "\n"], '', $safeFile) . '"',
         ]);
     }
 
@@ -141,6 +145,15 @@ class JobApplicationController extends Controller
      */
     public function destroy(JobApplication $jobApplication)
     {
+        if ($jobApplication->resume) {
+            $safeFile = basename((string) $jobApplication->resume);
+            if ($safeFile !== '' && ! str_contains($safeFile, '..')) {
+                $path = 'uploads/resumes/' . $safeFile;
+                if (Storage::disk('public')->exists($path)) {
+                    Storage::disk('public')->delete($path);
+                }
+            }
+        }
         $jobApplication->delete();
         return redirect()->back()->with('success', 'Application deleted.');
     }

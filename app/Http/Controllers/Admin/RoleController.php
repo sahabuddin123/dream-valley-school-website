@@ -49,6 +49,11 @@ class RoleController extends Controller
             'display_name' => 'nullable|string|max:255',
         ]);
 
+        // Prevent renaming core system roles
+        if (in_array($role->name, ['superadmin', 'admin'], true)) {
+            $validated['name'] = $role->name;
+        }
+
         $role->update($validated);
 
         return redirect()->route('admin.roles.index')->with('success', 'Role updated successfully');
@@ -56,6 +61,10 @@ class RoleController extends Controller
 
     public function destroy(Role $role)
     {
+        if (in_array($role->name, ['superadmin', 'admin'], true)) {
+            return redirect()->route('admin.roles.index')->with('error', 'Core system roles cannot be deleted.');
+        }
+
         if ($role->users()->count() > 0) {
             return redirect()->route('admin.roles.index')->with('error', 'Cannot delete role with assigned users');
         }

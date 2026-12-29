@@ -19,7 +19,7 @@
                                         style="max-width: 200px;object-fit:cover;height:auto;">
                                     <h4>{{ $founder->name }}</h4>
                                     <p class="text-muted">{{ $founder->title }}</p>
-                                    <p class="text-muted">{!! $founder->designation !!}</p>
+                                    <p class="text-muted">{{ strip_tags($founder->designation) }}</p>
                                 </div>
                                 <div class="col-md-8">
                                     <div class="message-content">
@@ -34,15 +34,15 @@
 
                                         @if($locale === 'bn')
                                             @if(!empty($founder->msg_bn))
-                                                <p class="text-justify">{!! $founder->msg_bn !!}</p>
+                                                <p class="text-justify">{!! sanitizeRichHtml($founder->msg_bn) !!}</p>
                                             @elseif(!empty($founder->msg))
-                                                <p class="text-justify">{!! $founder->msg !!}</p>
+                                                <p class="text-justify">{!! sanitizeRichHtml($founder->msg) !!}</p>
                                             @endif
                                         @else
                                             @if(!empty($founder->msg_en))
-                                                <p class="text-justify">{!! $founder->msg_en !!}</p>
+                                                <p class="text-justify">{!! sanitizeRichHtml($founder->msg_en) !!}</p>
                                             @elseif(!empty($founder->msg))
-                                                <p class="text-justify">{!! $founder->msg !!}</p>
+                                                <p class="text-justify">{!! sanitizeRichHtml($founder->msg) !!}</p>
                                             @endif
                                         @endif
                                     </div>

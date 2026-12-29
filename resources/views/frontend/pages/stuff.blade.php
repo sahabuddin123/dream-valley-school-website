@@ -31,7 +31,7 @@
                         <div class="card-body p-4 p-md-5">
                             @if(isset($page) && $page->localized('content'))
                                 <div class="post-content mb-4" id="description">
-                                    {!! $page->localized('content') !!}
+                                    {!! sanitizeRichHtml($page->localized('content')) !!}
                                 </div>
                             @else
                                 <div class="post-content mb-4" id="description">

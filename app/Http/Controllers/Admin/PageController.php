@@ -34,7 +34,7 @@ class PageController extends Controller
             'content' => 'nullable|string',
             'content_en' => 'nullable|string',
             'content_bn' => 'nullable|string',
-            'cover_image' => 'nullable|file|image|max:5120',
+            'cover_image' => 'nullable|file|image|mimes:jpeg,jpg,png,gif,webp|max:5120',
             'is_active' => 'sometimes|boolean',
             'is_default' => 'nullable|boolean',
         ]);
@@ -80,7 +80,7 @@ class PageController extends Controller
             'content' => 'nullable|string',
             'content_en' => 'nullable|string',
             'content_bn' => 'nullable|string',
-            'cover_image' => 'nullable|file|image|max:5120',
+            'cover_image' => 'nullable|file|image|mimes:jpeg,jpg,png,gif,webp|max:5120',
             'is_active' => 'nullable|boolean',
             'is_default' => 'nullable|boolean',
         ]);
@@ -128,7 +128,7 @@ class PageController extends Controller
     public function uploadImage(Request $request)
     {
         $request->validate([
-            'upload' => 'required|image|max:5120'
+            'upload' => 'required|file|image|mimes:jpeg,jpg,png,gif,webp|max:5120'
         ]);
 
         $file = $request->file('upload');

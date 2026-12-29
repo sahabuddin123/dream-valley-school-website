@@ -51,6 +51,7 @@ function renderFiles() {
 }
 
 function createFileElement(file) {
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const fileItem = document.createElement('div');
     fileItem.className = 'file-item';
     fileItem.setAttribute('data-path', file.path);
@@ -58,7 +59,7 @@ function createFileElement(file) {
 
     let thumbnail = '';
     if (file.isImage) {
-        thumbnail = `<img src="${file.url}" alt="${file.name}" class="file-thumbnail">`;
+        thumbnail = `<img src="${esc(file.url)}" alt="${esc(file.name)}" class="file-thumbnail">`;
     } else {
         const icon = getFileIcon(file.extension);
         thumbnail = `<div class="file-icon">${icon}</div>`;
@@ -66,8 +67,8 @@ function createFileElement(file) {
 
     fileItem.innerHTML = `
         ${thumbnail}
-        <div class="file-name" title="${file.name}">${file.name}</div>
-        <small class="text-muted">${file.sizeFormatted}</small>
+        <div class="file-name" title="${esc(file.name)}">${esc(file.name)}</div>
+        <small class="text-muted">${esc(file.sizeFormatted)}</small>
     `;
 
     fileItem.addEventListener('click', function() {

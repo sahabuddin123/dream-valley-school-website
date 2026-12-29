@@ -17,6 +17,66 @@ if (! function_exists('toBanglaNumber')) {
     }
 }
 
+if (! function_exists('sanitizeRichHtml')) {
+    /**
+     * Defense-in-depth sanitizer for admin-authored rich HTML rendered via {!! !!}.
+     * Strips active script/form/object/meta tags, inline JS event handlers, and javascript:/data: URIs.
+     */
+    function sanitizeRichHtml(?string $html): string
+    {
+        $html = (string) $html;
+        if (trim($html) === '') {
+            return '';
+        }
+
+        // Remove dangerous container tags and their contents
+        $html = preg_replace(
+            '#<\s*(script|style|object|embed|applet|form|svg|math|template|noscript)\b[^>]*>.*?<\s*/\s*\1\s*>#is',
+            '',
+            $html
+        );
+        // Remove standalone dangerous tags
+        $html = preg_replace(
+            '#<\s*/?\s*(script|style|object|embed|applet|form|input|button|select|textarea|meta|base|link|svg|math|frame|frameset)\b[^>]*>#is',
+            '',
+            $html
+        );
+
+        // Restrict <iframe> to trusted embed hosts only (YouTube / Google Maps / Vimeo)
+        $html = preg_replace_callback('#<iframe\b([^>]*)>(.*?)</iframe>#is', function ($m) {
+            if (preg_match('#\bsrc\s*=\s*(["\'])(https://(?:www\.)?(?:youtube\.com/embed/|youtube-nocookie\.com/embed/|player\.vimeo\.com/video/|google\.com/maps/embed)[^"\']*)\1#i', $m[1], $srcM)) {
+                $safeSrc = htmlspecialchars($srcM[2], ENT_QUOTES, 'UTF-8');
+                return '<iframe src="' . $safeSrc . '" width="100%" height="400" style="border:0;" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>';
+            }
+            return '';
+        }, $html);
+
+        // Strip inline on* event handler attributes (onclick=, onerror=, onload=, etc.)
+        $html = preg_replace('#\s+on[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)#i', '', $html);
+
+        // Neutralize javascript:, vbscript:, and data: URIs in href/src/xlink:href/action/formaction
+        $html = preg_replace_callback(
+            '#\b(href|src|xlink:href|action|formaction)\s*=\s*(["\'])(.*?)\2#is',
+            function ($m) {
+                $attr = strtolower($m[1]);
+                $val = html_entity_decode(trim($m[3]), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $compact = preg_replace('/[\x00-\x20]+/', '', strtolower($val));
+                if (preg_match('#^(javascript|vbscript|data):#i', $compact)) {
+                    return $attr . '="#"';
+                }
+                return $m[0];
+            },
+            $html
+        );
+
+        // Neutralize CSS expression() or url(javascript:...) inside style attributes
+        $html = preg_replace('#expression\s*\(#i', '', $html);
+        $html = preg_replace('#url\s*\(\s*["\']?\s*javascript:#i', 'url(#', $html);
+
+        return $html;
+    }
+}
+
 if (! function_exists('currentLocale')) {
     function currentLocale()
     {

@@ -69,7 +69,7 @@
                             @endif
 
                             @if($routine->localized('content'))
-                                <div class="post-content mt-4">{!! $routine->localized('content') !!}</div>
+                                <div class="post-content mt-4">{!! sanitizeRichHtml($routine->localized('content')) !!}</div>
                             @endif
 
                             <div class="row">

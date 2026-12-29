@@ -204,16 +204,16 @@
                         <h5 class="mb-3">Follow Us</h5>
                         <div class="profile-social">
                             @if($settings['facebook'] ?? false)
-                                <a href="{{ $settings['facebook'] }}" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                                <a href="{{ $settings['facebook'] }}" target="_blank" rel="noopener noreferrer"><i class="fab fa-facebook-f"></i></a>
                             @endif
                             @if($settings['instagram'] ?? false)
-                                <a href="{{ $settings['instagram'] }}" target="_blank"><i class="fab fa-instagram"></i></a>
+                                <a href="{{ $settings['instagram'] }}" target="_blank" rel="noopener noreferrer"><i class="fab fa-instagram"></i></a>
                             @endif
                             @if($settings['youtube'] ?? false)
-                                <a href="{{ $settings['youtube'] }}" target="_blank"><i class="fab fa-youtube"></i></a>
+                                <a href="{{ $settings['youtube'] }}" target="_blank" rel="noopener noreferrer"><i class="fab fa-youtube"></i></a>
                             @endif
                             @if($settings['linkedin'] ?? false)
-                                <a href="{{ $settings['linkedin'] }}" target="_blank"><i class="fab fa-linkedin-in"></i></a>
+                                <a href="{{ $settings['linkedin'] }}" target="_blank" rel="noopener noreferrer"><i class="fab fa-linkedin-in"></i></a>
                             @endif
                         </div>
                     </div>

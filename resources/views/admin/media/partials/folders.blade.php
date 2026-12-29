@@ -35,6 +35,7 @@ function loadFolders(currentPath) {
             foldersList.appendChild(allFilesItem);
 
             // Add subfolders
+            const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
             if (data.folders && data.folders.length > 0) {
                 data.folders.forEach(folder => {
                     const folderItem = document.createElement('div');
@@ -43,13 +44,13 @@ function loadFolders(currentPath) {
                         <div class="d-flex justify-content-between align-items-center">
                             <span>
                                 <i class="bi bi-folder"></i>
-                                <span class="ms-2">${folder.name}</span>
+                                <span class="ms-2">${esc(folder.name)}</span>
                             </span>
                             <div class="btn-group btn-group-sm">
-                                <button class="btn btn-outline-secondary btn-rename-folder" data-path="${folder.path}" title="Rename">
+                                <button class="btn btn-outline-secondary btn-rename-folder" data-path="${esc(folder.path)}" title="Rename">
                                     <i class="bi bi-pencil"></i>
                                 </button>
-                                <button class="btn btn-outline-danger btn-delete-folder" data-path="${folder.path}" title="Delete">
+                                <button class="btn btn-outline-danger btn-delete-folder" data-path="${esc(folder.path)}" title="Delete">
                                     <i class="bi bi-trash"></i>
                                 </button>
                             </div>

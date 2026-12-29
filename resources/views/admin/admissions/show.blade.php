@@ -121,18 +121,16 @@
             <div class="row">
                 <div class="col-md-4">
                     <h6>Student Photo</h6>
-                    @php $studentPhotoUrl = $admission->student_photo ? publicStorageImageUrl('uploads/admissions/' . $admission->student_photo) : null; @endphp
-                    @if($studentPhotoUrl)
-                        <img src="{{ $studentPhotoUrl }}" class="img-thumbnail img-fluid" alt="student photo">
+                    @if($admission->student_photo)
+                        <img src="{{ route('admin.admissions.file', [$admission, basename($admission->student_photo)]) }}" class="img-thumbnail img-fluid" alt="student photo">
                     @else
                         <p class="text-muted">No photo uploaded</p>
                     @endif
                 </div>
                 <div class="col-md-4">
                     <h6>Guardian Photo</h6>
-                    @php $guardianPhotoUrl = $admission->guardian_photo ? publicStorageImageUrl('uploads/admissions/' . $admission->guardian_photo) : null; @endphp
-                    @if($guardianPhotoUrl)
-                        <img src="{{ $guardianPhotoUrl }}" class="img-thumbnail img-fluid" alt="guardian photo">
+                    @if($admission->guardian_photo)
+                        <img src="{{ route('admin.admissions.file', [$admission, basename($admission->guardian_photo)]) }}" class="img-thumbnail img-fluid" alt="guardian photo">
                     @else
                         <p class="text-muted">No photo uploaded</p>
                     @endif
@@ -142,7 +140,7 @@
                     @if($admission->documents && count($admission->documents) > 0)
                         <ul>
                             @foreach($admission->documents as $doc)
-                                <li><a href="{{ Storage::url('uploads/admissions/' . $doc) }}" target="_blank" class="text-decoration-none">📄 {{ $doc }}</a></li>
+                                <li><a href="{{ route('admin.admissions.download', [$admission, basename($doc)]) }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none">📄 {{ basename($doc) }}</a></li>
                             @endforeach
                         </ul>
                     @else

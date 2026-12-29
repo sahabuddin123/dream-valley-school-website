@@ -24,7 +24,7 @@
 @section('og_image', $teacherOgImg)
 @endif
 @section('json_ld')
-<script type="application/ld+json">{!! json_encode($personSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+<script type="application/ld+json">{!! json_encode($personSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 @endsection
 
 @section('page_header_title', $teacher->name)
@@ -110,7 +110,7 @@
                             <div class="p-4" style="background-color: #f8f9fa;">
                                 <h4 style="color: var(--primary-color);">বার্তা</h4>
                                 <p class="mt-3" style="text-align: justify;">
-                                    {!! $teacher->msg !!}
+                                    {!! sanitizeRichHtml($teacher->msg) !!}
                                 </p>
                             </div>
                         </div>

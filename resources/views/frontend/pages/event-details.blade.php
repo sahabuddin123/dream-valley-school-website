@@ -31,7 +31,7 @@
 @section('og_image', $eventOgImg)
 @endif
 @section('json_ld')
-<script type="application/ld+json">{!! json_encode($eventSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+<script type="application/ld+json">{!! json_encode($eventSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 @endsection
 
 @section('content')
@@ -92,7 +92,7 @@
                                              alt="{{ $event->localized('title') }}" class="img-fluid rounded"><br></p>
                                 @endif
                                 <div>
-                                    {!! $event->localized('msg') !!}
+                                    {!! sanitizeRichHtml($event->localized('msg')) !!}
                                 </div>
                             </div>
                             <div class="row">

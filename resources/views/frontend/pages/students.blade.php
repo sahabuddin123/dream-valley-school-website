@@ -30,7 +30,7 @@
                 <div class="card shadow-sm mb-5">
                     <div class="card-body p-4 p-md-5">
                         <div class="post-content" id="description">
-                            {!! $page->localized('content') !!}
+                            {!! sanitizeRichHtml($page->localized('content')) !!}
                         </div>
                     </div>
                 </div>

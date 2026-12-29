@@ -133,13 +133,14 @@ function handleFileSelect(e) {
 }
 
 function updateFileList() {
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const messages = document.getElementById('upload-messages');
     messages.innerHTML = '';
     
     if (selectedFiles.length > 0) {
         let html = '<div class="alert alert-info"><strong>Files ready to upload:</strong><ul class="mb-0 mt-2">';
         selectedFiles.forEach(file => {
-            html += `<li>${file.name} (${formatBytes(file.size)})</li>`;
+            html += `<li>${esc(file.name)} (${esc(formatBytes(file.size))})</li>`;
         });
         html += '</ul></div>';
         messages.innerHTML = html;
@@ -257,7 +258,11 @@ function uploadFromUrl() {
                 document.getElementById('file-url').value = '';
                 messages.innerHTML = '<div class="alert alert-success">File uploaded successfully!</div>';
             } else {
-                messages.innerHTML = `<div class="alert alert-danger">Error: ${data.error}</div>`;
+                const errDiv = document.createElement('div');
+                errDiv.className = 'alert alert-danger';
+                errDiv.textContent = 'Error: ' + (data.error || 'Upload failed');
+                messages.textContent = '';
+                messages.appendChild(errDiv);
             }
         }, 1000);
     })

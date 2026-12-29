@@ -49,9 +49,15 @@
         @endif
 
         @if (session('reference_number'))
-            <div class="alert alert-success">
-                <strong>Reference Number:</strong> {{ session('reference_number') }} — please save this for future status
-                checks.
+            <div class="alert alert-success d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <strong>Reference Number:</strong> {{ session('reference_number') }} — please save this for future status checks.
+                </div>
+                @if (session('download_url'))
+                    <a href="{{ session('download_url') }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success">
+                        ⬇️ Download Application
+                    </a>
+                @endif
             </div>
         @endif
 
@@ -364,8 +370,8 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label class="form-label">Reference Number (Application ID)</label>
-                        <input type="number" id="referenceNumber" class="form-control"
-                            placeholder="Enter your application ID" min="1">
+                        <input type="text" id="referenceNumber" class="form-control"
+                            placeholder="e.g., DVS-2026-XXXXXXXX" maxlength="40">
                     </div>
                     <div id="statusResult" style="display:none;">
                         <div class="card mt-3">
@@ -424,7 +430,18 @@
                         document.getElementById('resultName').textContent = data.name;
                         document.getElementById('resultClass').textContent = data.class;
                         document.getElementById('resultDate').textContent = data.applied_on;
-                        document.getElementById('resultStatus').innerHTML = data.status_badge;
+                        const statusEl = document.getElementById('resultStatus');
+                        statusEl.textContent = '';
+                        const badge = document.createElement('span');
+                        const statusMap = {
+                            'Submitted': 'bg-warning',
+                            'Reviewed': 'bg-info',
+                            'Accepted': 'bg-success',
+                            'Rejected': 'bg-danger'
+                        };
+                        badge.className = 'badge ' + (statusMap[data.status] || 'bg-secondary');
+                        badge.textContent = data.status || 'Unknown';
+                        statusEl.appendChild(badge);
                         // Show download button when available
                         const downloadBtn = document.getElementById('downloadApplicationBtn');
                         if (data.download_url) {

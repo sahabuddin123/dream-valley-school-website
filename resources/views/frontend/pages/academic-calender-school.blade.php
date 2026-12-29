@@ -75,7 +75,7 @@
                                     <img src="{{ $coverUrl }}" class="img-fluid rounded mb-4" alt="{{ $headingTitle }}">
                                 @endif
                                 @if($customIntro !== '')
-                                    <div class="mb-4">{!! $customIntro !!}</div>
+                                    <div class="mb-4">{!! sanitizeRichHtml($customIntro) !!}</div>
                                 @endif
 
                                 {{-- Holiday List from `academic_holidays` DB table --}}

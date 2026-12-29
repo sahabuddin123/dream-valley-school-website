@@ -80,6 +80,10 @@ window.mediaCallback = function(url, fileName) {
     new bootstrap.Modal(document.getElementById('mediaLibraryModal')).hide();
 };
 
+function escCompMedia(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
 /**
  * Load folders for current path
  */
@@ -92,13 +96,20 @@ function loadMediaFolders() {
     .then(r => r.json())
     .then(data => {
         if (data.success) {
-            const foldersHtml = data.data.map(folder => `
-                <div class="list-group-item list-group-item-action" style="cursor: pointer;" onclick="selectMediaFolder('${folder.path}')">
-                    <i class="bi bi-folder"></i> ${folder.name}
-                </div>
-            `).join('');
-            
-            document.getElementById('mediaFolders').innerHTML = foldersHtml || '<p class="text-muted text-center py-3">No subfolders</p>';
+            const container = document.getElementById('mediaFolders');
+            container.innerHTML = '';
+            if (!data.data || data.data.length === 0) {
+                container.innerHTML = '<p class="text-muted text-center py-3">No subfolders</p>';
+                return;
+            }
+            data.data.forEach(folder => {
+                const el = document.createElement('div');
+                el.className = 'list-group-item list-group-item-action';
+                el.style.cursor = 'pointer';
+                el.innerHTML = '<i class="bi bi-folder"></i> ' + escCompMedia(folder.name);
+                el.addEventListener('click', () => selectMediaFolder(folder.path));
+                container.appendChild(el);
+            });
         }
     })
     .catch(err => console.error('Error loading folders:', err));
@@ -128,31 +139,37 @@ function loadMediaFiles() {
  */
 function renderMediaFiles(files) {
     const grid = document.getElementById('mediaFiles');
+    grid.innerHTML = '';
     
     if (files.length === 0) {
         grid.innerHTML = '<div class="text-center py-5 text-muted"><i class="bi bi-file-earmark" style="font-size: 2rem;"></i><p class="mt-2">No files in this folder</p></div>';
         return;
     }
 
-    grid.innerHTML = files.map(file => `
-        <div class="mb-2 p-2 border rounded cursor-pointer media-file-item" onclick="selectMediaFile('${file.path}', '${file.name}', '${file.url}', '${file.mime}')" style="cursor: pointer; transition: all 0.2s; background: white;">
+    files.forEach(file => {
+        const el = document.createElement('div');
+        el.className = 'mb-2 p-2 border rounded cursor-pointer media-file-item';
+        el.style.cssText = 'cursor: pointer; transition: all 0.2s; background: white;';
+        el.innerHTML = `
             <div class="d-flex align-items-center">
                 <div style="width: 60px; height: 60px; background: #f8f9fa; border-radius: 4px; display: flex; align-items: center; justify-content: center; margin-right: 10px;">
-                    ${getMediaFileIcon(file.mime)}
+                    ${getMediaFileIcon(String(file.mime || ''))}
                 </div>
                 <div style="flex-grow: 1; min-width: 0;">
-                    <div style="font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${file.name}">${file.name}</div>
-                    <small class="text-muted">${formatMediaBytes(file.size)}</small>
+                    <div style="font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${escCompMedia(file.name)}">${escCompMedia(file.name)}</div>
+                    <small class="text-muted">${escCompMedia(formatMediaBytes(file.size))}</small>
                 </div>
             </div>
-        </div>
-    `).join('');
+        `;
+        el.addEventListener('click', (e) => selectMediaFile(file.path, file.name, file.url, file.mime, e.currentTarget));
+        grid.appendChild(el);
+    });
 }
 
 /**
  * Select a file
  */
-function selectMediaFile(path, name, url, mime) {
+function selectMediaFile(path, name, url, mime, targetEl) {
     mediaPopupState.selectedFile = { path, name, url, mime };
     
     // Highlight selected item
@@ -161,8 +178,10 @@ function selectMediaFile(path, name, url, mime) {
         el.style.borderColor = '#dee2e6';
     });
     
-    event.currentTarget.style.background = '#e7f3ff';
-    event.currentTarget.style.borderColor = '#0d6efd';
+    if (targetEl) {
+        targetEl.style.background = '#e7f3ff';
+        targetEl.style.borderColor = '#0d6efd';
+    }
     
     // Enable select button
     document.getElementById('mediaSelectBtn').disabled = false;

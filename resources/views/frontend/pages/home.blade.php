@@ -15,7 +15,7 @@
         <div class="hero-overlay">
             <h1>{{ $settings['app_name'] ?? 'ড্রিম ভ্যালি স্কুল' }}</h1>
             <p class="subtitle"> {{ app()->getLocale() === 'bn' ? 'চরবাটা, সুবর্ণচর, নোয়াখালী' : 'Charbata, Subarnachar, Noakhali' }}</p>
-            <p class="subtitle" style="font-size: 1rem; margin-bottom: 30px;">{!!   $settings['site_tagline'] ?? 'যেখানে স্বপ্ন ডানা মেলে।' !!}</p>
+            <p class="subtitle" style="font-size: 1rem; margin-bottom: 30px;">{{ strip_tags($settings['site_tagline'] ?? 'যেখানে স্বপ্ন ডানা মেলে।') }}</p>
             <div class="btn-group">
                 <a href="{{ route('admission') }}" class="btn btn-primary-hero"><i class="fas fa-pen-fancy"></i> 
                     {{ app()->getLocale() === 'bn' ? 'ভর্তির জন্য আবেদন করুন' : 'Apply for Admission' }}
@@ -129,7 +129,7 @@
                                                            {{ $founder->localized('name') }}
                                                         </h5>
                                                         <span class="badge rounded-pill fs-7 px-2 py-1"
-                                                            style="background-color: var(--primary-color);">{!! $founder->localized('designation') !!}</span>
+                                                            style="background-color: var(--primary-color);">{{ strip_tags($founder->localized('designation')) }}</span>
                                                     </div>
 
                                                     {{-- <p class="message-text mb-2 small">{!! $founder->designation !!}</p> --}}

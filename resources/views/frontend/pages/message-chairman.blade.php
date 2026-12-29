@@ -23,7 +23,7 @@
                                     @if($founder->localized('title'))
                                         {{-- <p class="text-muted">{{ $founder->localized('title') }}</p> --}}
                                     @endif
-                                    <p class="text-muted mt-1" style="padding-bottom: 2rem">{!! $founder->localized('designation') !!} <br>
+                                    <p class="text-muted mt-1" style="padding-bottom: 2rem">{{ strip_tags($founder->localized('designation')) }} <br>
                                         {{ app()->getLocale() === 'bn' ? 'ড্রিম ভ্যালি স্কুল' : 'Dream Valley School' }}
                                         <br>
 
@@ -45,15 +45,15 @@
 
                                     @if ($locale === 'bn')
                                         @if (!empty($founder->msg_bn))
-                                            <p class="text-justify">{!! $founder->msg_bn !!}</p>
+                                            <p class="text-justify">{!! sanitizeRichHtml($founder->msg_bn) !!}</p>
                                         @elseif(!empty($founder->msg))
-                                            <p class="text-justify">{!! $founder->msg !!}</p>
+                                            <p class="text-justify">{!! sanitizeRichHtml($founder->msg) !!}</p>
                                         @endif
                                     @else
                                         @if (!empty($founder->msg_en))
-                                            <p class="text-justify">{!! $founder->msg_en !!}</p>
+                                            <p class="text-justify">{!! sanitizeRichHtml($founder->msg_en) !!}</p>
                                         @elseif(!empty($founder->msg))
-                                            <p class="text-justify">{!! $founder->msg !!}</p>
+                                            <p class="text-justify">{!! sanitizeRichHtml($founder->msg) !!}</p>
                                         @endif
                                     @endif
                                 </div>

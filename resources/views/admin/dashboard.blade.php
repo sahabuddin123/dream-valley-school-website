@@ -133,8 +133,8 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     const ctx = document.getElementById('enrollmentChart').getContext('2d');
-    const labels = {!! json_encode($labels ?? ['Jan','Feb','Mar','Apr','May','Jun']) !!};
-    const dataPoints = {!! json_encode($data ?? [0,0,0,0,0,0]) !!};
+    const labels = @json($labels ?? ['Jan','Feb','Mar','Apr','May','Jun']);
+    const dataPoints = @json($data ?? [0,0,0,0,0,0]);
 
     new Chart(ctx, {
         type: 'line',

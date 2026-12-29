@@ -14,7 +14,7 @@ class AdmissionController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('auth');
+        $this->middleware(['auth', 'role:superadmin,admin']);
     }
 
     public function index(Request $request)
@@ -117,14 +117,54 @@ class AdmissionController extends Controller
         }, 200, [
             'Content-Type' => 'application/octet-stream',
             'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
             'Content-Disposition' => 'attachment; filename="' . $safeFile . '"',
+        ]);
+    }
+
+    /**
+     * Serve admission photo inline to authenticated admins (since /storage/uploads/admissions/ is blocked directly)
+     */
+    public function viewFile(Admission $admission, $file)
+    {
+        $safeFile = basename((string) $file);
+        if ($safeFile === '' || $safeFile !== (string) $file || str_contains($safeFile, '..')) {
+            abort(403, 'Invalid file path');
+        }
+
+        $allowed = array_filter([$admission->student_photo, $admission->guardian_photo]);
+        if (! in_array($safeFile, $allowed, true)) {
+            abort(404);
+        }
+
+        $path = 'uploads/admissions/' . $safeFile;
+        if (! Storage::disk('public')->exists($path)) {
+            abort(404);
+        }
+
+        $fullPath = Storage::disk('public')->path($path);
+        $mime = mime_content_type($fullPath) ?: 'application/octet-stream';
+        if (! in_array($mime, ['image/jpeg', 'image/png', 'image/webp', 'image/gif'], true)) {
+            abort(403);
+        }
+
+        return response()->file($fullPath, [
+            'Content-Type' => $mime,
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
         ]);
     }
 
     public function generatePdf(Admission $admission)
     {
-        // Return a print-friendly view that users can print-to-PDF from their browser
-        return view('admin.admissions.pdf', compact('admission'));
+        $studentPhotoUrl = $admission->student_photo
+            ? route('admin.admissions.file', [$admission, basename($admission->student_photo)])
+            : null;
+        $guardianPhotoUrl = $admission->guardian_photo
+            ? route('admin.admissions.file', [$admission, basename($admission->guardian_photo)])
+            : null;
+
+        return view('admin.admissions.pdf', compact('admission', 'studentPhotoUrl', 'guardianPhotoUrl'));
     }
 
     public function edit(Admission $admission)

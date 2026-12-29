@@ -119,9 +119,10 @@ class FontendController extends Controller
     {
         $newses = $this->getNewses();
         $searchTerm = mb_substr(trim((string) $request->input('search', '')), 0, 200);
+        $escapedSearch = addcslashes($searchTerm, '%_\\');
 
         $notices = Notice::whereNotNull('published_at')
-            ->where('title', 'LIKE', '%' . $searchTerm . '%')
+            ->where('title', 'LIKE', '%' . $escapedSearch . '%')
             ->orderBy('published_at', 'DESC')
             ->paginate(10);
         return $this->renderView('frontend.pages.notice', compact('notices', 'newses'));

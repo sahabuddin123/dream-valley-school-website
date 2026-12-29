@@ -405,9 +405,11 @@
                     <div class="photo-section">
                         <div class="photo-title">Student Photo</div>
                         <div class="photo-placeholder">
-                            @php $studentPhotoUrl = $admission->student_photo ? publicStorageImageUrl('uploads/admissions/' . $admission->student_photo) : null; @endphp
-                            @if($studentPhotoUrl)
-                                <img src="{{ $studentPhotoUrl }}" alt="Student Photo">
+                            @php
+                                $resolvedStudentPhoto = $studentPhotoUrl ?? ($admission->student_photo && auth()->check() ? route('admin.admissions.file', [$admission, basename($admission->student_photo)]) : null);
+                            @endphp
+                            @if($resolvedStudentPhoto)
+                                <img src="{{ $resolvedStudentPhoto }}" alt="Student Photo">
                             @else
                                 <div style="color: #ccc; font-size: 8px;">NO PHOTO</div>
                             @endif
@@ -559,9 +561,11 @@
                     <div class="photo-section">
                         <div class="photo-title">Guardian Photo</div>
                         <div class="photo-placeholder">
-                            @php $guardianPhotoUrl = $admission->guardian_photo ? publicStorageImageUrl('uploads/admissions/' . $admission->guardian_photo) : null; @endphp
-                            @if($guardianPhotoUrl)
-                                <img src="{{ $guardianPhotoUrl }}" alt="Guardian Photo">
+                            @php
+                                $resolvedGuardianPhoto = $guardianPhotoUrl ?? ($admission->guardian_photo && auth()->check() ? route('admin.admissions.file', [$admission, basename($admission->guardian_photo)]) : null);
+                            @endphp
+                            @if($resolvedGuardianPhoto)
+                                <img src="{{ $resolvedGuardianPhoto }}" alt="Guardian Photo">
                             @else
                                 <div style="color: #ccc; font-size: 8px;">NO PHOTO</div>
                             @endif

@@ -38,9 +38,11 @@ class ClassRoutineController extends Controller
 
         if ($request->hasFile('file')) {
             $file = $request->file('file');
-            $filename = time() . '_' . preg_replace('/[^A-Za-z0-9\.\-_]/', '_', $file->getClientOriginalName());
+            $ext = strtolower($file->extension() ?: 'pdf');
+            $base = \Illuminate\Support\Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'routine';
+            $filename = time() . '_' . $base . '.' . $ext;
             $validated['file_path'] = $file->storeAs('class-routines', $filename, 'public');
-            $validated['file_original_name'] = $file->getClientOriginalName();
+            $validated['file_original_name'] = basename($file->getClientOriginalName());
         }
 
         $validated['is_active'] = $request->has('is_active') ? 1 : 0;
@@ -81,9 +83,11 @@ class ClassRoutineController extends Controller
         if ($request->hasFile('file')) {
             $class_routine->deleteFile();
             $file = $request->file('file');
-            $filename = time() . '_' . preg_replace('/[^A-Za-z0-9\.\-_]/', '_', $file->getClientOriginalName());
+            $ext = strtolower($file->extension() ?: 'pdf');
+            $base = \Illuminate\Support\Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'routine';
+            $filename = time() . '_' . $base . '.' . $ext;
             $validated['file_path'] = $file->storeAs('class-routines', $filename, 'public');
-            $validated['file_original_name'] = $file->getClientOriginalName();
+            $validated['file_original_name'] = basename($file->getClientOriginalName());
         }
 
         $validated['is_active'] = $request->has('is_active') ? 1 : 0;

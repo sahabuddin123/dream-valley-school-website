@@ -38,7 +38,7 @@
     <section class="py-5">
         <div class="container">
             @if(isset($page) && $page->localized('content'))
-                <div class="post-content">{!! $page->localized('content') !!}</div>
+                <div class="post-content">{!! sanitizeRichHtml($page->localized('content')) !!}</div>
             @else
                 <div class="alert alert-info">এসএসসি পরীক্ষার ফলাফল এখানে পাওয়া যাবে।</div>
             @endif

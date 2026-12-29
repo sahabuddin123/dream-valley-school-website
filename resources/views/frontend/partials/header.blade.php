@@ -20,7 +20,7 @@
                         <div class="school-info">
                             <h1>{{ $settings['app_name'] ?? '' }}</h1>
                             {{-- <p>সুবর্ণচর, নোয়াখালী</p> --}}
-                            <p class="motto">{!! $settings['site_tagline'] ?? 'যেখানে স্বপ্ন ডানা মেলে।' !!}</p>
+                            <p class="motto">{{ strip_tags($settings['site_tagline'] ?? 'যেখানে স্বপ্ন ডানা মেলে।') }}</p>
                         </div>
                     </div>
                 </div>

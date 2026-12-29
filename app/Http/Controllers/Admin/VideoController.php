@@ -26,7 +26,7 @@ class VideoController extends Controller
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
             'youtube_url' => 'nullable|url',
-            'thumbnail' => 'nullable|image|max:2048',
+            'thumbnail' => 'nullable|file|image|mimes:jpeg,jpg,png,gif,webp|max:2048',
             'is_published' => 'nullable',
             'order' => 'nullable|integer'
         ]);
@@ -53,7 +53,7 @@ class VideoController extends Controller
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
             'youtube_url' => 'nullable|url',
-            'thumbnail' => 'nullable|image|max:2048',
+            'thumbnail' => 'nullable|file|image|mimes:jpeg,jpg,png,gif,webp|max:2048',
             'is_published' => 'nullable',
             'order' => 'nullable|integer'
         ]);

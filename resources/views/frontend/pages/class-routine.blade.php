@@ -35,7 +35,7 @@
                     <div class="card shadow-sm mb-4">
                         <div class="card-body p-4 p-md-5">
                             @if(isset($page) && $page->localized('content'))
-                                <div class="post-content mb-4">{!! $page->localized('content') !!}</div>
+                                <div class="post-content mb-4">{!! sanitizeRichHtml($page->localized('content')) !!}</div>
                             @endif
 
                             @php $locale = app()->getLocale(); @endphp

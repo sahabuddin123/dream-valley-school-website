@@ -29,7 +29,7 @@
     }
 @endphp
 @section('json_ld')
-<script type="application/ld+json">{!! json_encode($jobSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+<script type="application/ld+json">{!! json_encode($jobSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 @endsection
 
 @section('content')
@@ -139,16 +139,16 @@
             <!-- Job Description -->
             <div class="job-details-section">
                 <h4>Job Description</h4>
-                <p>{!!   $job->description !!}</p>
+                <div>{!! sanitizeRichHtml($job->description) !!}</div>
             </div>
 
             <!-- Requirements -->
             <div class="job-details-section">
                 <h4>Requirements</h4>
                 <div>
-                    @foreach(explode("\n", $job->requirements) as $requirement)
+                    @foreach(explode("\n", (string) $job->requirements) as $requirement)
                         @if(trim($requirement))
-                            <div>{!!  trim($requirement)  !!}</div>
+                            <div>{!! sanitizeRichHtml(trim($requirement)) !!}</div>
                         @endif
                     @endforeach
                 </div>

@@ -188,7 +188,7 @@
 
 {{-- Structured Data (JSON-LD: School, WebSite, FAQPage) --}}
 @if(!empty($siteSettings['aeo_geo_enabled']))
-<script type="application/ld+json">{!! json_encode($jsonLdPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+<script type="application/ld+json">{!! json_encode($jsonLdPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 @yield('json_ld')
 @endif
 
