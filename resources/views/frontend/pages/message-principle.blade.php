@@ -14,9 +14,9 @@
                         @if($founder)
                             <div class="row">
                                 <div class="col-md-4 mb-4 mb-md-0 text-center">
-                                    <img src="{{ $founder->image ? asset('storage/'.$founder->image) : asset('assets/images/default-profile.png') }}" alt="{{ $founder->name }}"
+                                    <img src="{{ publicStorageImageUrl($founder->image, asset('frontend/assets/img/placeholders/profile-avatar.svg')) }}" alt="{{ $founder->name }}"
                                         class="img-fluid rounded profile-image mb-3"
-                                        style="max-width: 200px;object-fil:fill;height:auto;">
+                                        style="max-width: 200px;object-fit:cover;height:auto;">
                                     <h4>{{ $founder->name }}</h4>
                                     <p class="text-muted">{{ $founder->title }}</p>
                                     <p class="text-muted">{!! $founder->designation !!}</p>

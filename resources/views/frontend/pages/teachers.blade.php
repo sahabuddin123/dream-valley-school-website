@@ -53,10 +53,11 @@
                                             <div class="card h-100 shadow-sm border-0">
                                                 <div class="card-body text-center p-4">
                                                     <div class="mb-3">
-                                                        @if($teacher->image)
-                                                            <img src="{{ asset('storage/'.$teacher->image) }}" alt="{{ $teacher->name }}" class="img-fluid rounded-circle" style="width: 160px; height: 160px; object-fit: cover;">
+                                                        @php $teacherImgUrl = publicStorageImageUrl($teacher->image); @endphp
+                                                        @if($teacherImgUrl)
+                                                            <img src="{{ $teacherImgUrl }}" alt="{{ $teacher->name }}" class="img-fluid rounded-circle" style="width: 160px; height: 160px; object-fit: cover;">
                                                         @else
-                                                            <div class="rounded-circle bg-light d-flex align-items-center justify-content-center" style="width: 160px; height: 160px;">
+                                                            <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto" style="width: 160px; height: 160px;">
                                                                 <i class="fas fa-user fa-2x text-secondary"></i>
                                                             </div>
                                                         @endif

@@ -54,9 +54,10 @@
                         </div>
                         <div class="card-body p-4 p-md-5">
                             <div class="post-content mb-4" id="description">
-                                @if ($event->eventImage != '')
-                                    <p class="text-center"><img src="{{ asset('storage/' . $event->eventImage) }}"
-                                             data-filename="sch.png" class="img-fluid"><br></p>
+                                @php $eventImgUrl = publicStorageImageUrl($event->eventImage); @endphp
+                                @if ($eventImgUrl)
+                                    <p class="text-center"><img src="{{ $eventImgUrl }}"
+                                             alt="{{ $event->title }}" class="img-fluid rounded"><br></p>
                                 @endif
                                 <p>
                                     {!! $event->msg !!}

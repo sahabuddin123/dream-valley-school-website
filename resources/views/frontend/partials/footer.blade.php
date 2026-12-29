@@ -4,9 +4,15 @@
                 <div class="col-md-4 mb-4">
                     @php
                         $settings = $settings ?? getSiteSettings();
+                        $footerLogoUrl = !empty($settings['logo_dark'])
+                            ? publicStorageImageUrl('uploads/settings/' . $settings['logo_dark'])
+                            : null;
+                        if (!$footerLogoUrl && !empty($settings['logo_light'])) {
+                            $footerLogoUrl = publicStorageImageUrl('uploads/settings/' . $settings['logo_light']);
+                        }
                     @endphp
-                    @if(isset($settings['logo_dark']) && $settings['logo_dark'])
-                        <img src="{{ asset('/storage/uploads/settings/'.$settings['logo_dark']) }}" alt="Logo" class="footer-logo">
+                    @if($footerLogoUrl)
+                        <img src="{{ $footerLogoUrl }}" alt="{{ $settings['app_name'] ?? 'ড্রিম ভ্যালি স্কুল' }} Logo" class="footer-logo">
                     @endif
                      <h1>{{ $settings['app_name'] ?? '' }}</h1>
                     <p style="color: #9ca3af; font-size: 0.9rem; font-style: italic;">{{ $settings['tagline'] ?? '' }}</p>

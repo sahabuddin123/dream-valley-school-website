@@ -16,9 +16,9 @@
                         <div class="row">
                             <div class="col-md-4 mb-4 mb-md-0 text-center">
                                 <div class="text-center shadow">
-                                    <img src="{{ asset('storage/' . $founder->image) }}" alt="{{ $founder->localized('name') }}"
+                                    <img src="{{ publicStorageImageUrl($founder->image, asset('frontend/assets/img/placeholders/profile-avatar.svg')) }}" alt="{{ $founder->localized('name') }}"
                                         class="img-fluid rounded profile-image mb-3"
-                                        style="max-width: 200px;object-fil:fill;height:auto;">
+                                        style="max-width: 200px;object-fit:cover;height:auto;">
                                     <h4>{{ $founder->localized('name') }}</h4>
                                     @if($founder->localized('title'))
                                         {{-- <p class="text-muted">{{ $founder->localized('title') }}</p> --}}

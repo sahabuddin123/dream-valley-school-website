@@ -60,7 +60,7 @@
                         <div class="owl-carousel owl-theme" id="homeSlider">
                             @foreach ($sliders as $item)
                                 <div class="item">
-                                    <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->title }}">
+                                    <img src="{{ publicStorageImageUrl($item->image, asset('frontend/assets/img/placeholders/event-placeholder.svg')) }}" alt="{{ $item->title }}">
                                     <div class="slider-caption">
                                         <h5>{{ $item->title }}</h5>
                                     </div>
@@ -118,9 +118,9 @@
                                     <div class="card-body py-3">
                                         <div class="row align-items-center g-0">
                                             <div class="col-md-5 mb-md-0 text-center text-md-start">
-                                                <img src="{{ asset('storage/' . $founder->image) }}"
+                                                <img src="{{ publicStorageImageUrl($founder->image, asset('frontend/assets/img/placeholders/profile-avatar.svg')) }}"
                                                     alt="{{ $founder->localized('name') }}" class="shadow rounded" width="90%"
-                                                    height="auto" style="max-width:200px; max-height:240px">
+                                                    height="auto" style="max-width:200px; max-height:240px; object-fit:cover;">
                                             </div>
                                             <div class="col-md-7">
                                                 <div class="ps-md-3 founder-text">
@@ -157,7 +157,7 @@
                     <div class="card border-0 shadow-sm h-100 text-center">
                         <div class="card-body p-3">
                             <div class="position-relative mb-3 mx-auto" style="width: 150px; height: 150px;">
-                                <img src="{{ asset('storage/' . $teacher->image) }}" alt="{{ $teacher->name }}"
+                                <img src="{{ publicStorageImageUrl($teacher->image, asset('frontend/assets/img/placeholders/profile-avatar.svg')) }}" alt="{{ $teacher->name }}"
                                     class="img-fluid shadow rounded"
                                     style="width: 100%; height: auto; max-width:150px;max-height:150px;">
                             </div>
@@ -192,8 +192,9 @@
                     </a>
                 </div>
                 <div class="col-lg-6 mb-4">
-                    @if(!empty($settings['welcome_image']))
-                        <img src="{{ Storage::url('uploads/settings/' . $settings['welcome_image']) }}" alt="Welcome" class="img-fluid" style="border-radius: 8px;">
+                    @php $welcomeImgUrl = !empty($settings['welcome_image']) ? publicStorageImageUrl('uploads/settings/' . $settings['welcome_image']) : null; @endphp
+                    @if($welcomeImgUrl)
+                        <img src="{{ $welcomeImgUrl }}" alt="Welcome" class="img-fluid" style="border-radius: 8px;">
                     @else
                         {{-- <img src="{{ asset('frontend/assets/img/slider/02.png') }}" alt="Welcome" class="img-fluid" style="border-radius: 8px;"> --}}
                     @endif
@@ -223,7 +224,7 @@
                 @foreach ($events as $event)
                     <div class="col-md-6 col-lg-4 mb-4 news-item" data-category="eventdata{{ $event->category_id }}">
                         <div class="news-card">
-                            <img src="{{ asset('storage/' . $event->eventImage) }}" alt="{{ $event->title }}">
+                            <img src="{{ publicStorageImageUrl($event->eventImage, asset('frontend/assets/img/placeholders/event-placeholder.svg')) }}" alt="{{ $event->title }}">
                             <div class="news-card-body">
                                 <span class="news-category"><i class="{{ $event->category->iconName }}"></i>
                                     {{ $event->category->localized('categoryName') }}</span>

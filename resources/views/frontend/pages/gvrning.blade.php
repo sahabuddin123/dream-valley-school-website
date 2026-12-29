@@ -76,13 +76,7 @@
                                             <div class="card h-100 shadow-sm border-0">
                                                 <div class="card-body text-center p-4">
                                                     <div class="mb-3">
-                                                        @if($founder->image)
-                                                            <img src="{{ asset('storage/'.$founder->image) }}" alt="{{ $founder->localized('name') }}" class="img-fluid" style="height: 200px;">
-                                                        @else
-                                                            <div class="rounded-circle bg-light d-flex align-items-center justify-content-center" style="width: 130px; height: 130px;">
-                                                                <i class="fas fa-user fa-2x text-secondary"></i>
-                                                            </div>
-                                                        @endif
+                                                        <img src="{{ publicStorageImageUrl($founder->image, asset('frontend/assets/img/placeholders/profile-avatar.svg')) }}" alt="{{ $founder->localized('name') }}" class="img-fluid rounded" style="height: 200px; object-fit: cover;">
                                                     </div>
                                                     <h5 class="mb-1">{{ $founder->localized('name') }}</h5>
                                                     <p class="text-muted small mb-1">{{ $founder->localized('designation') }}</p>

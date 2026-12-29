@@ -115,6 +115,22 @@ if (! function_exists('isCaptchaEnabled')) {
     }
 }
 
+if (! function_exists('publicStorageImageUrl')) {
+    /**
+     * Return a public storage asset URL only when the file actually exists on disk,
+     * otherwise return the optional fallback URL.
+     */
+    function publicStorageImageUrl(?string $path, ?string $fallback = null): ?string
+    {
+        $clean = ltrim(trim((string) $path), '/');
+        if ($clean !== '' && \Illuminate\Support\Facades\Storage::disk('public')->exists($clean)) {
+            return asset('storage/' . $clean);
+        }
+
+        return $fallback;
+    }
+}
+
 if (! function_exists('getCaptchaConfig')) {
     /**
      * Get reCAPTCHA configuration from settings

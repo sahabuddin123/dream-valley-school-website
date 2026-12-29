@@ -29,7 +29,7 @@
                 @foreach ($events as $event)
                     <div class="col-md-6 col-lg-4 mb-4 news-item" data-category="eventdata{{ $event->category_id }}">
                         <div class="news-card">
-                            <img src="{{ asset('storage/' . $event->eventImage) }}" alt="{{ $event->title }}">
+                            <img src="{{ publicStorageImageUrl($event->eventImage, asset('frontend/assets/img/placeholders/event-placeholder.svg')) }}" alt="{{ $event->title }}">
                             <div class="news-card-body">
                                 <span class="news-category"><i class="{{ $event->category->iconName }}"></i>
                                     {{ $event->category->localized('categoryName') }}</span>

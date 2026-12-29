@@ -51,8 +51,9 @@
                         <div class="card-body p-4 p-md-5">
                             <div class="row align-items-center">
                                 <div class="col-md-5 text-center mb-4 mb-md-0">
-                                    @if($teacher->image)
-                                        <img src="{{ asset('storage/'.$teacher->image) }}" alt="{{ $teacher->name }}" class="img-fluid rounded shadow" style="max-width: 250px;">
+                                    @php $teacherImgUrl = publicStorageImageUrl($teacher->image); @endphp
+                                    @if($teacherImgUrl)
+                                        <img src="{{ $teacherImgUrl }}" alt="{{ $teacher->name }}" class="img-fluid rounded shadow" style="max-width: 250px;">
                                     @else
                                         <div class="bg-light rounded shadow d-flex align-items-center justify-content-center" style="width: 250px; height: 250px; margin: auto;">
                                             <i class="fas fa-user fa-3x text-secondary"></i>

@@ -59,9 +59,10 @@
                         </div>
                         <div class="card-body p-4 p-md-5">
                             <div class="post-content mb-4" id="description">
-                                @if ($notice->attachment_path != '')
-                                    <p class="text-center"><img src="{{ asset('storage/' . $notice->attachment_path) }}"
-                                             data-filename="sch.png" class="img-fluid"><br></p>
+                                @php $noticeImgUrl = publicStorageImageUrl($notice->attachment_path); @endphp
+                                @if ($noticeImgUrl)
+                                    <p class="text-center"><img src="{{ $noticeImgUrl }}"
+                                             alt="{{ $notice->title }}" class="img-fluid"><br></p>
                                 @endif
                                 <p>
                                     {!! $notice->content !!}
