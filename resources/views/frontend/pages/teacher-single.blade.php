@@ -1,6 +1,6 @@
 @extends('frontend.app')
 
-@section('title', $teacher->name . ' - ড্রিম ভ্যালী স্কুল')
+@section('title', $teacher->name . ' - ড্রিম ভ্যালি স্কুল')
 
 @section('page_header_title', $teacher->name)
 @section('page_header_subtitle', $teacher->designation . ', ' . $teacher->title)

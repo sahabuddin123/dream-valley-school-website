@@ -1,6 +1,6 @@
 @extends('frontend.app')
 
-@section('title', isset($page) ? ($page->localized('meta_title') ?: $page->localized('title')) : 'একাডেমিক ক্যালেন্ডার (স্কুল) -  ড্রিম ভ্যালী স্কুল')
+@section('title', isset($page) ? ($page->localized('meta_title') ?: $page->localized('title')) : 'একাডেমিক ক্যালেন্ডার (স্কুল) - ড্রিম ভ্যালি স্কুল')
 
 @section('page_header_title', 'একাডেমিক ক্যালেন্ডার (স্কুল)')
 @section('page_header_subtitle', 'সাবস্ক্রাইব করা শিক্ষাবর্ষের অ্যাকাডেমিক ক্যালেন্ডার')

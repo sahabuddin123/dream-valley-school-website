@@ -1,6 +1,6 @@
 @extends('frontend.app')
 
-@section('title', isset($department) ? $department['title'] . ' - শিক্ষার্থীর তালিকা' : 'শিক্ষার্থীর তথ্য - ড্রিম ভ্যালী স্কুল')
+@section('title', isset($department) ? $department['title'] . ' - শিক্ষার্থীর তালিকা' : 'শিক্ষার্থীর তথ্য - ড্রিম ভ্যালি স্কুল')
 
 @section('page_header_title', isset($department) ? $department['title'] : 'শিক্ষার্থীর তথ্য')
 @section('page_header_subtitle', isset($department) ? 'এই বিভাগে ভর্তি শিক্ষার্থীর তালিকা' : '')

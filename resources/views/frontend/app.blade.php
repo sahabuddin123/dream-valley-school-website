@@ -7,7 +7,7 @@
     @php
         $siteSettings = getSiteSettings();
     @endphp
-    <title>@yield('title', $siteSettings['meta_title'] ?? 'ড্রিম ভ্যালী স্কুল')</title>
+    <title>@yield('title', $siteSettings['meta_title'] ?? 'ড্রিম ভ্যালি স্কুল')</title>
     <meta name="description" content="{{ $siteSettings['meta_description'] ?? 'Quality education with character building' }}">
     <meta name="keywords" content="{{ $siteSettings['meta_keywords'] ?? 'school,college,education' }}">
     @if($siteSettings['favicon'])

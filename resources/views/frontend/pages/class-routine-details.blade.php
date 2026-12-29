@@ -1,6 +1,6 @@
 @extends('frontend.app')
 
-@section('title', isset($routine) ? ($routine->localized('title') ?: $routine->title ?? 'ক্লাস রুটিন বিস্তারিত') : 'ক্লাস রুটিন বিস্তারিত - ড্রিম ভ্যালী স্কুল')
+@section('title', isset($routine) ? ($routine->localized('title') ?: $routine->title ?? 'ক্লাস রুটিন বিস্তারিত') : 'ক্লাস রুটিন বিস্তারিত - ড্রিম ভ্যালি স্কুল')
 
 @section('content')
     <div class="page-header">

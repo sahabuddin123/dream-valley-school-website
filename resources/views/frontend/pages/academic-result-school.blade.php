@@ -1,6 +1,6 @@
 @extends('frontend.app')
 
-@section('title', 'একাডেমিক ফলাফল (স্কুল) - ড্রিম ভ্যালী স্কুল')
+@section('title', 'একাডেমিক ফলাফল (স্কুল) - ড্রিম ভ্যালি স্কুল')
 
 @section('page_header_title', 'একাডেমিক ফলাফল (স্কুল)')
 @section('page_header_subtitle', 'সাম্প্রতিক পরীক্ষার ফলাফল এখানে প্রকাশ করা হবে')

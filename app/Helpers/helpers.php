@@ -41,12 +41,12 @@ if (! function_exists('getSiteSettings')) {
             $visitorStats = ['total_visitors' => 0, 'this_month' => 0, 'today' => 0];
         }
         return [
-            'app_name' => localizedSetting($all, 'app_name', 'ড্রিম ভ্যালী স্কুল'),
+            'app_name' => localizedSetting($all, 'app_name', 'ড্রিম ভ্যালি স্কুল'),
             'site_tagline' => localizedSetting($all, 'site_tagline', 'স্বপ্ন ডানা মেলুক জ্ঞানের আলোয়, হৃদয় বিকশিত হয় কুরআনের আলোতে।'),
             'logo_light' => $all['logo_light'] ?? null,
             'logo_dark' => $all['logo_dark'] ?? null,
             'favicon' => $all['favicon'] ?? null,
-            'meta_title' => localizedSetting($all, 'meta_title', 'ড্রিম ভ্যালী স্কুল'),
+            'meta_title' => localizedSetting($all, 'meta_title', 'ড্রিম ভ্যালি স্কুল'),
             'meta_description' => localizedSetting($all, 'meta_description', 'স্বপ্ন ডানা মেলুক জ্ঞানের আলোয়, হৃদয় বিকশিত হয় কুরআনের আলোতে।'),
             'meta_keywords' => localizedSetting($all, 'meta_keywords', 'school,college,education'),
             'default_video' => $all['default_video'] ?? null,

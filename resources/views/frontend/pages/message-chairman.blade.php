@@ -24,7 +24,7 @@
                                         {{-- <p class="text-muted">{{ $founder->localized('title') }}</p> --}}
                                     @endif
                                     <p class="text-muted mt-1" style="padding-bottom: 2rem">{!! $founder->localized('designation') !!} <br>
-                                        {{ app()->getLocale() === 'bn' ? 'ড্রিম ভ্যালী স্কুল' : 'Dream Valley School' }}
+                                        {{ app()->getLocale() === 'bn' ? 'ড্রিম ভ্যালি স্কুল' : 'Dream Valley School' }}
                                         <br>
 
                                         {{ app()->getLocale() === 'bn' ? 'চারবাটা, সুবর্ণচর, নোয়াখালী.' : 'Charbata, Subarnachar, Noakhali.' }}

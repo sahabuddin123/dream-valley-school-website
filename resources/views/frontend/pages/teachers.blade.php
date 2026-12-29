@@ -1,6 +1,6 @@
 @extends('frontend.app')
 
-@section('title', 'শিক্ষকদের তথ্য - ড্রিম ভ্যালী স্কুল')
+@section('title', 'শিক্ষকদের তথ্য - ড্রিম ভ্যালি স্কুল')
 
 @section('page_header_title', 'শিক্ষকদের তথ্য')
 @section('page_header_subtitle', '')

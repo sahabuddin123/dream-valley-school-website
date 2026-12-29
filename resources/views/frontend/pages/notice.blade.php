@@ -1,6 +1,6 @@
 @extends('frontend.app')
 
-@section('title', 'নোটিশ বোর্ড - ড্রিম ভ্যালী স্কুল')
+@section('title', 'নোটিশ বোর্ড - ড্রিম ভ্যালি স্কুল')
 
 @section('content')
     @include('frontend.partials.pageheader', ['title' => 'নোটিশ', 'subtitle' => '', 'icon' => 'fas fa-bullhorn'])

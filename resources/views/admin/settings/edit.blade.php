@@ -397,7 +397,7 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Welcome Title (Bangla)</label>
-                    <input name="welcome_title_bn" class="form-control" value="{{ old('welcome_title_bn', $settings['welcome_title_bn'] ?? '') }}" placeholder="e.g., স্বাগতম ড্রিম ভ্যালী স্কুলে">
+                    <input name="welcome_title_bn" class="form-control" value="{{ old('welcome_title_bn', $settings['welcome_title_bn'] ?? '') }}" placeholder="e.g., স্বাগতম ড্রিম ভ্যালি স্কুলে">
                 </div>
 
                 <div class="mb-3">

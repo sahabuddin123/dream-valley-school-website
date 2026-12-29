@@ -9,9 +9,9 @@
                     <div class="logo-section">
                        <a href="{{ route('home') }}"> 
                         @if(!empty($settings['logo_light']))
-                            <img src="{{ asset('/storage/uploads/settings/'.$settings['logo_light']) }}" alt="{{ $settings['app_name'] ?? 'ড্রিম ভ্যালী স্কুল' }} Logo">
+                            <img src="{{ asset('/storage/uploads/settings/'.$settings['logo_light']) }}" alt="{{ $settings['app_name'] ?? 'ড্রিম ভ্যালি স্কুল' }} Logo">
                         @else
-                            <img src="{{ asset('/storage/uploads/settings/'.$settings['logo_light']) }}" alt="{{ $settings['app_name'] ?? 'ড্রিম ভ্যালী স্কুল' }} Logo">
+                            <img src="{{ asset('/storage/uploads/settings/'.$settings['logo_light']) }}" alt="{{ $settings['app_name'] ?? 'ড্রিম ভ্যালি স্কুল' }} Logo">
                         @endif
                         </a>
                         <div class="school-info">

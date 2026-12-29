@@ -1,6 +1,6 @@
 @extends('frontend.app')
 
-@section('title', 'হোম - ড্রিম ভ্যালী স্কুল')
+@section('title', 'হোম - ড্রিম ভ্যালি স্কুল')
 
 @section('content')
     @php
@@ -13,7 +13,7 @@
             <source src="{{ $videoFile ? Storage::url('uploads/settings/' . $videoFile) : asset('frontend/assets/videos/school.mp4') }}" type="video/mp4">
         </video>
         <div class="hero-overlay">
-            <h1>{{ $settings['app_name'] ?? 'ড্রিম ভ্যালী স্কুল' }}</h1>
+            <h1>{{ $settings['app_name'] ?? 'ড্রিম ভ্যালি স্কুল' }}</h1>
             <p class="subtitle"> {{ app()->getLocale() === 'bn' ? 'চরবাটা, সুবর্ণচর, নোয়াখালী' : 'Charbata, Subarnachar, Noakhali' }}</p>
             <p class="subtitle" style="font-size: 1rem; margin-bottom: 30px;">{!!   $settings['site_tagline'] ?? 'যেখানে স্বপ্ন ডানা মেলে।' !!}</p>
             <div class="btn-group">

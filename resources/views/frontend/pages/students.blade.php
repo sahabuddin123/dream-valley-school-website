@@ -1,6 +1,6 @@
 @extends('frontend.app')
 
-@section('title', isset($page) ? ($page->localized('meta_title') ?: $page->localized('title')) : 'শিক্ষার্থীর তথ্য - ড্রিম ভ্যালী স্কুল')
+@section('title', isset($page) ? ($page->localized('meta_title') ?: $page->localized('title')) : 'শিক্ষার্থীর তথ্য - ড্রিম ভ্যালি স্কুল')
 
 @section('page_header_title', isset($page) ? $page->localized('title') : 'শিক্ষার্থীর তথ্য')
 @section('page_header_subtitle', isset($page) ? $page->localized('excerpt') : '')

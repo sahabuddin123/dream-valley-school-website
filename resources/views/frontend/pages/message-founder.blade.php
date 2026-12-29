@@ -1,6 +1,6 @@
 @extends('frontend.app')
 
-@section('title', isset($founder) ? $founder->localized('name') . ' - ড্রিম ভ্যালী স্কুল' : 'বার্তা - ড্রিম ভ্যালী স্কুল')
+@section('title', isset($founder) ? $founder->localized('name') . ' - ড্রিম ভ্যালি স্কুল' : 'বার্তা - ড্রিম ভ্যালি স্কুল')
 
 @section('page_header_title', isset($founder) ? $founder->localized('name') : 'প্রতিষ্ঠাতার বার্তা')
 @section('page_header_subtitle', isset($founder) ? $founder->localized('designation') : '')
@@ -52,7 +52,7 @@
                                         {{-- <p class="text-muted">{{ $founder->localized('title') }}</p> --}}
                                     @endif
                                     <p class="text-muted mt-1" style="padding-bottom: 2rem">{!! $founder->localized('designation') !!} <br>
-                                        {{ app()->getLocale() === 'bn' ? 'ড্রিম ভ্যালী স্কুল' : 'Dream Valley School' }}
+                                        {{ app()->getLocale() === 'bn' ? 'ড্রিম ভ্যালি স্কুল' : 'Dream Valley School' }}
                                         <br>
 
                                         {{ app()->getLocale() === 'bn' ? 'চারবাটা, সুবর্ণচর, নোয়াখালী.' : 'Charbata, Subarnachar, Noakhali.' }}
