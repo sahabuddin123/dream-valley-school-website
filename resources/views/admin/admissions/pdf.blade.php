@@ -405,8 +405,9 @@
                     <div class="photo-section">
                         <div class="photo-title">Student Photo</div>
                         <div class="photo-placeholder">
-                            @if($admission->student_photo)
-                                <img src="{{ Storage::url('uploads/admissions/' . $admission->student_photo) }}" alt="Student Photo">
+                            @php $studentPhotoUrl = $admission->student_photo ? publicStorageImageUrl('uploads/admissions/' . $admission->student_photo) : null; @endphp
+                            @if($studentPhotoUrl)
+                                <img src="{{ $studentPhotoUrl }}" alt="Student Photo">
                             @else
                                 <div style="color: #ccc; font-size: 8px;">NO PHOTO</div>
                             @endif
@@ -558,8 +559,9 @@
                     <div class="photo-section">
                         <div class="photo-title">Guardian Photo</div>
                         <div class="photo-placeholder">
-                            @if($admission->guardian_photo)
-                                <img src="{{ Storage::url('uploads/admissions/' . $admission->guardian_photo) }}" alt="Guardian Photo">
+                            @php $guardianPhotoUrl = $admission->guardian_photo ? publicStorageImageUrl('uploads/admissions/' . $admission->guardian_photo) : null; @endphp
+                            @if($guardianPhotoUrl)
+                                <img src="{{ $guardianPhotoUrl }}" alt="Guardian Photo">
                             @else
                                 <div style="color: #ccc; font-size: 8px;">NO PHOTO</div>
                             @endif

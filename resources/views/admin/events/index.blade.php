@@ -18,10 +18,13 @@
             <div class="card-body">
                 <div class="d-flex align-items-center">
                     <div class="me-3">
-                        @if($event->eventImage)
-                            <img src="{{ Storage::url($event->eventImage) }}" alt="" style="width:96px;height:64px;object-fit:cover;" class="rounded">
+                        @php $eventImgUrl = publicStorageImageUrl($event->eventImage); @endphp
+                        @if($eventImgUrl)
+                            <img src="{{ $eventImgUrl }}" alt="{{ $event->title }}" style="width:96px;height:64px;object-fit:cover;" class="rounded">
                         @else
-                            <i class="fas fa-calendar fa-2x text-muted"></i>
+                            <div class="bg-light rounded d-flex align-items-center justify-content-center" style="width:96px;height:64px;">
+                                <i class="fas fa-calendar fa-2x text-muted"></i>
+                            </div>
                         @endif
                     </div>
                     <div class="flex-grow-1">

@@ -33,10 +33,11 @@
                     <input type="text" name="iconName" class="form-control" value="{{ old('iconName', $category->iconName) }}">
                 </div>
 
-                @if($category->featuredImage)
+                @php $catImgUrl = publicStorageImageUrl($category->featuredImage); @endphp
+                @if($catImgUrl)
                     <div class="mb-3">
                         <p>Current Image:</p>
-                        <img src="{{ Storage::url($category->featuredImage) }}" alt="" style="max-width:200px; max-height:200px; object-fit:cover;">
+                        <img src="{{ $catImgUrl }}" alt="{{ $category->categoryName }}" style="max-width:200px; max-height:200px; object-fit:cover;" class="rounded">
                     </div>
                 @endif
 

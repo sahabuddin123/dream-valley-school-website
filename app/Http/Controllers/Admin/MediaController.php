@@ -104,7 +104,7 @@ class MediaController extends Controller
                 $files[] = [
                     'name' => $fileName,
                     'path' => $filePath,
-                    'url' => asset('storage/' . $filePath),
+                    'url' => asset('storage/' . $filePath) . '?v=' . $lastModified,
                     'size' => $size,
                     'sizeFormatted' => $this->formatBytes($size),
                     'extension' => strtolower($extension),

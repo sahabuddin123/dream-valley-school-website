@@ -296,10 +296,11 @@
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Student Photo</label>
-                        @if($admission->student_photo)
+                        @php $studentPhotoUrl = $admission->student_photo ? publicStorageImageUrl('uploads/admissions/' . $admission->student_photo) : null; @endphp
+                        @if($studentPhotoUrl)
                             <div class="mb-2">
                                 <small class="text-muted d-block mb-2">Current Photo:</small>
-                                <img src="{{ Storage::url('uploads/admissions/' . $admission->student_photo) }}" 
+                                <img src="{{ $studentPhotoUrl }}" 
                                      alt="Student Photo" style="max-width: 150px; max-height: 200px; border: 1px solid #ddd; padding: 5px;">
                             </div>
                         @endif
@@ -309,10 +310,11 @@
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Guardian Photo</label>
-                        @if($admission->guardian_photo)
+                        @php $guardianPhotoUrl = $admission->guardian_photo ? publicStorageImageUrl('uploads/admissions/' . $admission->guardian_photo) : null; @endphp
+                        @if($guardianPhotoUrl)
                             <div class="mb-2">
                                 <small class="text-muted d-block mb-2">Current Photo:</small>
-                                <img src="{{ Storage::url('uploads/admissions/' . $admission->guardian_photo) }}" 
+                                <img src="{{ $guardianPhotoUrl }}" 
                                      alt="Guardian Photo" style="max-width: 150px; max-height: 200px; border: 1px solid #ddd; padding: 5px;">
                             </div>
                         @endif

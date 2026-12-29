@@ -17,8 +17,9 @@
         <div class="card mb-3">
             <div class="card-body d-flex align-items-center">
                 <div class="me-3">
-                    @if($gallery->featured_image)
-                        <img src="{{ Storage::url($gallery->featured_image) }}" alt="{{ $gallery->title }}" style="height:64px; width:64px; object-fit:cover;" class="rounded">
+                    @php $galleryImgUrl = publicStorageImageUrl($gallery->featured_image); @endphp
+                    @if($galleryImgUrl)
+                        <img src="{{ $galleryImgUrl }}" alt="{{ $gallery->title }}" style="height:64px; width:64px; object-fit:cover;" class="rounded">
                     @else
                         <i class="fas fa-images fa-2x text-muted"></i>
                     @endif

@@ -17,7 +17,7 @@
     <div class="row">
         @foreach($files as $file)
             @php
-                $url = asset('storage/'.$file);
+                $url = publicStorageImageUrl($file, asset('storage/'.$file));
                 $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
                 $size = number_format(Storage::disk('public')->size($file) / 1024, 1); // KB
             @endphp

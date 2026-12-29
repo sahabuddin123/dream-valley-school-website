@@ -24,8 +24,9 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Thumbnail (optional)</label>
-                    @if($video->thumbnail)
-                        <div class="mb-2"><img src="{{ asset('storage/' . $video->thumbnail) }}" style="max-height:80px;"></div>
+                    @php $videoThumbUrl = publicStorageImageUrl($video->thumbnail); @endphp
+                    @if($videoThumbUrl)
+                        <div class="mb-2"><img src="{{ $videoThumbUrl }}" style="max-height:80px;" class="rounded"></div>
                     @endif
                     <input type="file" name="thumbnail" class="form-control">
                 </div>

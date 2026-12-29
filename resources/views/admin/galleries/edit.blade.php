@@ -33,10 +33,11 @@
                     <label class="form-check-label" for="is_featured">Featured</label>
                 </div>
 
-                @if($gallery->featured_image)
+                @php $galleryImgUrl = publicStorageImageUrl($gallery->featured_image); @endphp
+                @if($galleryImgUrl)
                     <div class="mb-3">
                         <p>Current Image:</p>
-                        <img src="{{ Storage::url($gallery->featured_image) }}" alt="" style="max-width:200px; max-height:200px; object-fit:cover;">
+                        <img src="{{ $galleryImgUrl }}" alt="{{ $gallery->title }}" style="max-width:200px; max-height:200px; object-fit:cover;" class="rounded">
                     </div>
                 @endif
 

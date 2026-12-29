@@ -17,8 +17,9 @@
         <div class="card mb-3">
             <div class="card-body d-flex align-items-center">
                 <div class="me-3">
-                    @if($category->featuredImage)
-                        <img src="{{ Storage::url($category->featuredImage) }}" alt="{{ $category->categoryName }}" style="height:64px; width:64px; object-fit:cover;" class="rounded">
+                    @php $catImgUrl = publicStorageImageUrl($category->featuredImage); @endphp
+                    @if($catImgUrl)
+                        <img src="{{ $catImgUrl }}" alt="{{ $category->categoryName }}" style="height:64px; width:64px; object-fit:cover;" class="rounded">
                     @else
                         <i class="fas fa-folder fa-2x text-muted"></i>
                     @endif

@@ -57,8 +57,9 @@
 
         <div class="form-group">
             <label>Cover Image</label>
-            @if($page->cover_image)
-                <div class="mb-2"><img src="{{ asset('storage/'.$page->cover_image) }}" style="max-width:200px"></div>
+            @php $coverImgUrl = publicStorageImageUrl($page->cover_image); @endphp
+            @if($coverImgUrl)
+                <div class="mb-2"><img src="{{ $coverImgUrl }}" style="max-width:200px" class="rounded"></div>
             @endif
             <input type="file" name="cover_image" class="form-control">
         </div>

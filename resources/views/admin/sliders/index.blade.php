@@ -33,8 +33,9 @@
             <div class="card-body">
                 <div class="row g-3">
                     <div class="col-12 col-lg-2 text-center">
-                        @if($slider->image)
-                            <img src="{{ Storage::url($slider->image) }}" alt="{{ $slider->title }}" class="img-fluid rounded" style="max-height: 150px; object-fit: cover;">
+                        @php $sliderImgUrl = publicStorageImageUrl($slider->image); @endphp
+                        @if($sliderImgUrl)
+                            <img src="{{ $sliderImgUrl }}" alt="{{ $slider->title }}" class="img-fluid rounded" style="max-height: 150px; object-fit: cover;">
                         @else
                             <div class="bg-light rounded p-4">
                                 <i class="fas fa-image fa-3x text-muted"></i>

@@ -120,10 +120,11 @@
                 <div class="mb-3">
                     <label for="image" class="form-label"><i class="fas fa-image"></i> Image <span class="text-danger">*</span></label>
                     
-                    @if($teacher->image)
+                    @php $teacherPhotoUrl = publicStorageImageUrl($teacher->image); @endphp
+                    @if($teacherPhotoUrl)
                         <div class="mb-3">
                             <p class="form-text text-muted"><i class="fas fa-info-circle"></i> Current Image:</p>
-                            <img src="{{ Storage::url($teacher->image) }}" alt="{{ $teacher->name }}" class="img-fluid rounded-circle" style="max-height: 200px; max-width: 200px; object-fit: cover;">
+                            <img src="{{ $teacherPhotoUrl }}" alt="{{ $teacher->name }}" class="img-fluid rounded-3 shadow-sm" style="max-height: 200px; max-width: 200px; object-fit: cover; object-position: top;">
                         </div>
                     @endif
 

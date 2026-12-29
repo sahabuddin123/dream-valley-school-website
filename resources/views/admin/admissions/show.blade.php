@@ -121,16 +121,18 @@
             <div class="row">
                 <div class="col-md-4">
                     <h6>Student Photo</h6>
-                    @if($admission->student_photo)
-                        <img src="{{ Storage::url('uploads/admissions/' . $admission->student_photo) }}" class="img-thumbnail img-fluid" alt="student photo">
+                    @php $studentPhotoUrl = $admission->student_photo ? publicStorageImageUrl('uploads/admissions/' . $admission->student_photo) : null; @endphp
+                    @if($studentPhotoUrl)
+                        <img src="{{ $studentPhotoUrl }}" class="img-thumbnail img-fluid" alt="student photo">
                     @else
                         <p class="text-muted">No photo uploaded</p>
                     @endif
                 </div>
                 <div class="col-md-4">
                     <h6>Guardian Photo</h6>
-                    @if($admission->guardian_photo)
-                        <img src="{{ Storage::url('uploads/admissions/' . $admission->guardian_photo) }}" class="img-thumbnail img-fluid" alt="guardian photo">
+                    @php $guardianPhotoUrl = $admission->guardian_photo ? publicStorageImageUrl('uploads/admissions/' . $admission->guardian_photo) : null; @endphp
+                    @if($guardianPhotoUrl)
+                        <img src="{{ $guardianPhotoUrl }}" class="img-thumbnail img-fluid" alt="guardian photo">
                     @else
                         <p class="text-muted">No photo uploaded</p>
                     @endif

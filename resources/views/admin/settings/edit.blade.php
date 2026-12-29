@@ -89,15 +89,17 @@
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Light Logo (header)</label>
-                        @if(!empty($settings['logo_light']))
-                            <div class="mb-2"><img src="{{ Storage::url('uploads/settings/' . $settings['logo_light']) }}" style="max-height:80px;"></div>
+                        @php $logoLightUrl = !empty($settings['logo_light']) ? publicStorageImageUrl('uploads/settings/' . $settings['logo_light']) : null; @endphp
+                        @if($logoLightUrl)
+                            <div class="mb-2"><img src="{{ $logoLightUrl }}" style="max-height:80px;"></div>
                         @endif
                         <input type="file" name="logo_light" class="form-control">
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Dark Logo (footer)</label>
-                        @if(!empty($settings['logo_dark']))
-                            <div class="mb-2"><img src="{{ Storage::url('uploads/settings/' . $settings['logo_dark']) }}" style="max-height:80px;"></div>
+                        @php $logoDarkUrl = !empty($settings['logo_dark']) ? publicStorageImageUrl('uploads/settings/' . $settings['logo_dark']) : null; @endphp
+                        @if($logoDarkUrl)
+                            <div class="mb-2"><img src="{{ $logoDarkUrl }}" style="max-height:80px;"></div>
                         @endif
                         <input type="file" name="logo_dark" class="form-control">
                     </div>
@@ -487,8 +489,9 @@
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Welcome Image</label>
-                        @if(!empty($settings['welcome_image']))
-                            <div class="mb-2"><img src="{{ Storage::url('uploads/settings/' . $settings['welcome_image']) }}" style="max-height:150px; border-radius: 8px;"></div>
+                        @php $welcomeImgUrl = !empty($settings['welcome_image']) ? publicStorageImageUrl('uploads/settings/' . $settings['welcome_image']) : null; @endphp
+                        @if($welcomeImgUrl)
+                            <div class="mb-2"><img src="{{ $welcomeImgUrl }}" style="max-height:150px; border-radius: 8px;"></div>
                         @endif
                         <input type="file" name="welcome_image" class="form-control" accept="image/*">
                         <small class="form-text text-muted">Recommended: 600x400px or larger</small>

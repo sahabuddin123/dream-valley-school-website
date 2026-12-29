@@ -17,8 +17,9 @@
         <div class="card mb-3">
             <div class="card-body d-flex align-items-center">
                 <div class="me-3">
-                    @if($album->image)
-                        <img src="{{ Storage::url($album->image) }}" alt="" style="height:64px; width:64px; object-fit:cover;" class="rounded">
+                    @php $albumImgUrl = publicStorageImageUrl($album->image); @endphp
+                    @if($albumImgUrl)
+                        <img src="{{ $albumImgUrl }}" alt="{{ $album->title }}" style="height:64px; width:64px; object-fit:cover;" class="rounded">
                     @else
                         <i class="fas fa-image fa-2x text-muted"></i>
                     @endif

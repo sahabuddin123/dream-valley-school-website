@@ -37,10 +37,11 @@
                     <input type="text" name="title" class="form-control" value="{{ old('title', $album->title) }}" required>
                 </div>
 
-                @if($album->image)
+                @php $albumImgUrl = publicStorageImageUrl($album->image); @endphp
+                @if($albumImgUrl)
                     <div class="mb-3">
                         <p>Current Image:</p>
-                        <img src="{{ Storage::url($album->image) }}" alt="" style="max-width:200px; max-height:200px; object-fit:cover;">
+                        <img src="{{ $albumImgUrl }}" alt="{{ $album->title }}" style="max-width:200px; max-height:200px; object-fit:cover;" class="rounded">
                     </div>
                 @endif
 

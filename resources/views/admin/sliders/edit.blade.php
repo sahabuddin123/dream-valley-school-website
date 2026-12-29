@@ -36,10 +36,11 @@
                 <div class="mb-3">
                     <label for="image" class="form-label"><i class="fas fa-image"></i> Image <span class="text-danger">*</span></label>
                     
-                    @if($slider->image)
+                    @php $sliderImgUrl = publicStorageImageUrl($slider->image); @endphp
+                    @if($sliderImgUrl)
                         <div class="mb-3">
                             <p class="form-text text-muted"><i class="fas fa-info-circle"></i> Current Image:</p>
-                            <img src="{{ Storage::url($slider->image) }}" alt="{{ $slider->title }}" class="img-fluid rounded" style="max-height: 250px; object-fit: cover;">
+                            <img src="{{ $sliderImgUrl }}" alt="{{ $slider->title }}" class="img-fluid rounded" style="max-height: 250px; object-fit: cover;">
                         </div>
                     @endif
 

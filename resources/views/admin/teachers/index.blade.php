@@ -33,10 +33,11 @@
             <div class="card-body">
                 <div class="row g-3">
                     <div class="col-12 col-lg-2 text-center">
-                        @if($teacher->image)
-                            <img src="{{ Storage::url($teacher->image) }}" alt="{{ $teacher->name }}" class="img-fluid rounded-circle" style="max-height: 150px; max-width: 150px; object-fit: cover;">
+                        @php $teacherPhotoUrl = publicStorageImageUrl($teacher->image); @endphp
+                        @if($teacherPhotoUrl)
+                            <img src="{{ $teacherPhotoUrl }}" alt="{{ $teacher->name }}" class="img-fluid rounded-3 shadow-sm" style="width: 135px; height: 150px; object-fit: cover; object-position: top;">
                         @else
-                            <div class="bg-light rounded-circle p-4 d-flex align-items-center justify-content-center" style="width: 150px; height: 150px;">
+                            <div class="bg-light rounded-3 p-4 d-inline-flex align-items-center justify-content-center" style="width: 135px; height: 150px;">
                                 <i class="fas fa-user fa-3x text-muted"></i>
                             </div>
                         @endif

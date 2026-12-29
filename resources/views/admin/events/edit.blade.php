@@ -72,10 +72,11 @@
                     </div>
                 </div>
 
-                @if($event->eventImage)
+                @php $eventImgUrl = publicStorageImageUrl($event->eventImage); @endphp
+                @if($eventImgUrl)
                     <div class="mb-3">
                         <p>Current Image:</p>
-                        <img src="{{ Storage::url($event->eventImage) }}" alt="" style="max-width:200px; max-height:200px; object-fit:cover;">
+                        <img src="{{ $eventImgUrl }}" alt="{{ $event->title }}" style="max-width:200px; max-height:200px; object-fit:cover;" class="rounded">
                     </div>
                 @endif
 
