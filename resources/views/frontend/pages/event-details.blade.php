@@ -1,6 +1,38 @@
 @extends('frontend.app')
 
-@section('title', 'ইভেন্ট - Green Future School & College')
+@section('title', $event->title . ' - ড্রিম ভ্যালি স্কুল')
+@section('meta_description', \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($event->msg_bn ?: $event->msg ?? $event->title))), 160, ''))
+@section('og_type', 'article')
+@php
+    $eventOgImg = publicStorageImageUrl($event->eventImage);
+    $eventSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Event',
+        'name' => $event->title,
+        'description' => \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($event->msg_bn ?: $event->msg ?? $event->title))), 250, ''),
+        'startDate' => $event->eventDate ? \Carbon\Carbon::parse($event->eventDate)->toAtomString() : optional($event->created_at)->toAtomString(),
+        'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
+        'location' => [
+            '@type' => 'Place',
+            'name' => 'Dream Valley School',
+            'address' => 'Charbata, Subarnachar, Noakhali, Bangladesh',
+        ],
+        'organizer' => [
+            '@type' => 'EducationalOrganization',
+            'name' => 'Dream Valley School',
+            'url' => url('/'),
+        ],
+    ];
+    if ($eventOgImg) {
+        $eventSchema['image'] = [$eventOgImg];
+    }
+@endphp
+@if($eventOgImg)
+@section('og_image', $eventOgImg)
+@endif
+@section('json_ld')
+<script type="application/ld+json">{!! json_encode($eventSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+@endsection
 
 @section('content')
     <!-- page-header -->

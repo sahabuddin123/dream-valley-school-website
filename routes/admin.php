@@ -70,6 +70,7 @@ Route::prefix('admin')
             // Application settings
             Route::get('settings', [\App\Http\Controllers\Admin\SettingsController::class, 'edit'])->name('settings.edit');
             Route::put('settings', [\App\Http\Controllers\Admin\SettingsController::class, 'update'])->name('settings.update');
+            Route::post('settings/test-meta-capi', [\App\Http\Controllers\Admin\SettingsController::class, 'testMetaCapi'])->name('settings.test-meta-capi');
 
                 // CMS Pages
                 Route::resource('pages', \App\Http\Controllers\Admin\PageController::class);

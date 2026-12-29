@@ -1,6 +1,27 @@
 @extends('frontend.app')
 
-@section('title', 'নোটিশ বিস্তারিত - ড্রিম ভ্যালি স্কুল')
+@section('title', $notice->title . ' - নোটিশ - ড্রিম ভ্যালি স্কুল')
+@section('meta_description', \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($notice->content ?? $notice->title))), 160, ''))
+@section('og_type', 'article')
+@php
+    $noticeSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'NewsArticle',
+        'headline' => $notice->title,
+        'description' => \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($notice->content ?? $notice->title))), 250, ''),
+        'datePublished' => ($notice->published_at ? \Carbon\Carbon::parse($notice->published_at) : $notice->created_at)?->toAtomString(),
+        'dateModified' => optional($notice->updated_at ?? $notice->created_at)->toAtomString(),
+        'mainEntityOfPage' => url()->current(),
+        'publisher' => [
+            '@type' => 'EducationalOrganization',
+            'name' => 'Dream Valley School',
+            'url' => url('/'),
+        ],
+    ];
+@endphp
+@section('json_ld')
+<script type="application/ld+json">{!! json_encode($noticeSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+@endsection
 
 @section('page_header_title', 'নোটিশ বিস্তারিত')
 @section('page_header_subtitle', '')

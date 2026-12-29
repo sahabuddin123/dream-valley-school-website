@@ -1,6 +1,35 @@
 @extends('frontend.app')
 
 @section('title', isset($founder) ? $founder->localized('name') . ' - ড্রিম ভ্যালি স্কুল' : 'বার্তা - ড্রিম ভ্যালি স্কুল')
+@if(isset($founder))
+@section('meta_description', \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($founder->msg_bn ?: $founder->msg ?? $founder->localized('name')))), 160, ''))
+@section('og_type', 'profile')
+@php
+    $founderOgImg = publicStorageImageUrl($founder->image);
+    $founderSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Person',
+        'name' => $founder->name,
+        'alternateName' => $founder->name_bn ?: null,
+        'jobTitle' => trim(strip_tags((string) ($founder->designation ?? 'Founder'))),
+        'worksFor' => [
+            '@type' => 'EducationalOrganization',
+            'name' => 'Dream Valley School',
+            'url' => url('/'),
+        ],
+    ];
+    if ($founderOgImg) {
+        $founderSchema['image'] = $founderOgImg;
+    }
+    $founderSchema = array_filter($founderSchema, fn($v) => $v !== null && $v !== '');
+@endphp
+@if($founderOgImg)
+@section('og_image', $founderOgImg)
+@endif
+@section('json_ld')
+<script type="application/ld+json">{!! json_encode($founderSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+@endsection
+@endif
 
 @section('page_header_title', isset($founder) ? $founder->localized('name') : 'প্রতিষ্ঠাতার বার্তা')
 @section('page_header_subtitle', isset($founder) ? $founder->localized('designation') : '')

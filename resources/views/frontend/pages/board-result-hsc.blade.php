@@ -1,6 +1,6 @@
 @extends('frontend.app')
 
-@section('title', 'বোর্ড পরীক্ষার ফলাফল (HSC) - Green Future School & College')
+@section('title', 'বোর্ড পরীক্ষার ফলাফল (HSC) - ড্রিম ভ্যালি স্কুল')
 
 @section('content')
     <!-- page-header -->

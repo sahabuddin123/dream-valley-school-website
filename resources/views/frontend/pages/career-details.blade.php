@@ -1,6 +1,36 @@
 @extends('frontend.app')
 
-@section('title', $job->title . ' - Career Opportunities')
+@section('title', $job->title . ' - ক্যারিয়ার - ড্রিম ভ্যালি স্কুল')
+@section('meta_description', \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($job->description ?? $job->title))), 160, ''))
+@php
+    $jobSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'JobPosting',
+        'title' => $job->title,
+        'description' => trim(strip_tags((string) ($job->description ?? $job->title))),
+        'datePosted' => optional($job->created_at)->toDateString(),
+        'hiringOrganization' => [
+            '@type' => 'EducationalOrganization',
+            'name' => 'Dream Valley School',
+            'sameAs' => url('/'),
+        ],
+        'jobLocation' => [
+            '@type' => 'Place',
+            'address' => [
+                '@type' => 'PostalAddress',
+                'addressLocality' => 'Subarnachar',
+                'addressRegion' => 'Noakhali',
+                'addressCountry' => 'BD',
+            ],
+        ],
+    ];
+    if (!empty($job->deadline)) {
+        $jobSchema['validThrough'] = \Carbon\Carbon::parse($job->deadline)->toAtomString();
+    }
+@endphp
+@section('json_ld')
+<script type="application/ld+json">{!! json_encode($jobSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+@endsection
 
 @section('content')
 <style>

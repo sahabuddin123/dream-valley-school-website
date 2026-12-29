@@ -131,9 +131,33 @@ class AdmissionController extends Controller
 
         $admission = Admission::create($data);
 
+        // Server-side Meta Conversions API + deduplicated browser Lead event
+        $eventId = 'lead_' . \Illuminate\Support\Str::uuid()->toString();
+        $customData = [
+            'content_name' => 'Online Admission Application',
+            'content_category' => $data['class'] ?? 'Admission',
+        ];
+        app(\App\Services\MetaConversionsApiService::class)->sendEvent(
+            'Lead',
+            $request,
+            [
+                'email' => $data['guardian_email'] ?? $data['student_email'] ?? null,
+                'phone' => $data['guardian_mobile'] ?? $data['student_mobile'] ?? null,
+                'first_name' => $data['first_name'] ?? $data['guardian_name'] ?? null,
+                'last_name' => $data['last_name'] ?? null,
+            ],
+            $customData,
+            $eventId
+        );
+
         return redirect()->back()->with([
             'success' => 'Application submitted successfully.',
             'reference_number' => $data['reference_number'],
+            'tracking_conversion_event' => [
+                'event_name' => 'Lead',
+                'event_id' => $eventId,
+                'custom_data' => $customData,
+            ],
         ]);
     }
 

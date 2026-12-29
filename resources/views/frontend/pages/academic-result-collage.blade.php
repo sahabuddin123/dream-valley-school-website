@@ -1,6 +1,6 @@
 @extends('frontend.app')
 
-@section('title', 'কলেজ ফলাফল - Green Future School & College')
+@section('title', 'কলেজ ফলাফল - ড্রিম ভ্যালি স্কুল')
 
 @section('content')
        <div class="page-header">

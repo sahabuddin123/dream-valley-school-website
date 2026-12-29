@@ -73,6 +73,31 @@ class JobApplicationController extends Controller
             'status' => 'pending',
         ]);
 
-        return redirect()->back()->with('success', 'Your application has been submitted successfully. We will review it and contact you soon.');
+        // Server-side Meta Conversions API + deduplicated browser SubmitApplication event
+        $eventId = 'job_' . Str::uuid()->toString();
+        $customData = [
+            'content_name' => $job->title,
+            'content_category' => 'Career Application',
+        ];
+        app(\App\Services\MetaConversionsApiService::class)->sendEvent(
+            'SubmitApplication',
+            $request,
+            [
+                'email' => $request->email,
+                'phone' => $request->phone,
+                'first_name' => $request->name,
+            ],
+            $customData,
+            $eventId
+        );
+
+        return redirect()->back()->with([
+            'success' => 'Your application has been submitted successfully. We will review it and contact you soon.',
+            'tracking_conversion_event' => [
+                'event_name' => 'SubmitApplication',
+                'event_id' => $eventId,
+                'custom_data' => $customData,
+            ],
+        ]);
     }
 }

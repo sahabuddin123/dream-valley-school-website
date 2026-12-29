@@ -1,6 +1,31 @@
 @extends('frontend.app')
 
 @section('title', $teacher->name . ' - ড্রিম ভ্যালি স্কুল')
+@section('meta_description', $teacher->name . ' — ' . trim(($teacher->designation ?? '') . ($teacher->subject ? ', ' . $teacher->subject : '')) . ' at Dream Valley School.')
+@section('og_type', 'profile')
+@php
+    $teacherOgImg = publicStorageImageUrl($teacher->image);
+    $personSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Person',
+        'name' => $teacher->name,
+        'jobTitle' => trim((string) ($teacher->designation ?? 'Teacher')),
+        'worksFor' => [
+            '@type' => 'EducationalOrganization',
+            'name' => 'Dream Valley School',
+            'url' => url('/'),
+        ],
+    ];
+    if ($teacherOgImg) {
+        $personSchema['image'] = $teacherOgImg;
+    }
+@endphp
+@if($teacherOgImg)
+@section('og_image', $teacherOgImg)
+@endif
+@section('json_ld')
+<script type="application/ld+json">{!! json_encode($personSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+@endsection
 
 @section('page_header_title', $teacher->name)
 @section('page_header_subtitle', $teacher->designation . ', ' . $teacher->title)

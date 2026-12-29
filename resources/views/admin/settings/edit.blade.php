@@ -12,6 +12,17 @@
         <div class="alert alert-success">{{ session('success') }}</div>
     @endif
 
+    @if($errors->any())
+        <div class="alert alert-danger">
+            <strong>Please fix the following errors:</strong>
+            <ul class="mb-0 mt-1">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <form action="{{ route('admin.settings.update') }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
@@ -270,6 +281,43 @@
                     <textarea name="seo_content_bn" class="form-control" rows="3">{{ old('seo_content_bn', $settings['seo_content_bn'] ?? '') }}</textarea>
                 </div>
 
+                <hr class="my-3">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <a href="{{ url('/sitemap.xml') }}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="fas fa-sitemap me-1"></i> View sitemap.xml</a>
+                    <a href="{{ url('/robots.txt') }}" target="_blank" class="btn btn-sm btn-outline-secondary"><i class="fas fa-robot me-1"></i> View robots.txt</a>
+                    <a href="{{ url('/llms.txt') }}" target="_blank" class="btn btn-sm btn-outline-success"><i class="fas fa-brain me-1"></i> View llms.txt (AEO/GEO)</a>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Canonical Base URL</label>
+                        <input name="seo_canonical_base" class="form-control" placeholder="https://dreamvalleyschool.com" value="{{ old('seo_canonical_base', $settings['seo_canonical_base'] ?? 'https://dreamvalleyschool.com') }}">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Meta Robots Directive</label>
+                        @php $robotsVal = old('seo_robots', $settings['seo_robots'] ?? 'index, follow'); @endphp
+                        <select name="seo_robots" class="form-select">
+                            <option value="index, follow" {{ $robotsVal === 'index, follow' ? 'selected' : '' }}>index, follow (Recommended)</option>
+                            <option value="index, nofollow" {{ $robotsVal === 'index, nofollow' ? 'selected' : '' }}>index, nofollow</option>
+                            <option value="noindex, follow" {{ $robotsVal === 'noindex, follow' ? 'selected' : '' }}>noindex, follow</option>
+                            <option value="noindex, nofollow" {{ $robotsVal === 'noindex, nofollow' ? 'selected' : '' }}>noindex, nofollow</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Twitter / X Handle (Optional)</label>
+                        <input name="seo_twitter_handle" class="form-control" placeholder="@dreamvalleyschool" value="{{ old('seo_twitter_handle', $settings['seo_twitter_handle'] ?? '') }}">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Default Open Graph / Social Share Image (1200×630)</label>
+                        @if(!empty($settings['seo_og_image']))
+                            <div class="mb-2"><img src="{{ publicStorageImageUrl('uploads/settings/' . $settings['seo_og_image']) }}" style="max-height:110px; border-radius:6px;"></div>
+                        @endif
+                        <input type="file" name="seo_og_image" class="form-control" accept=".png,.jpg,.jpeg,.webp">
+                        <small class="form-text text-muted">Shown when links are shared on Facebook, WhatsApp, LinkedIn &amp; X. Falls back to Welcome Image / Logo if empty.</small>
+                    </div>
+                </div>
+
                 <div class="row">
                     <div class="col-md-4 mb-3">
                         <label class="form-label">School EIIN</label>
@@ -449,6 +497,219 @@
             </div>
         </div>
 
+        <div class="card mb-3 border-success">
+            <div class="card-header d-flex justify-content-between align-items-center bg-success text-white">
+                <span><i class="fas fa-brain me-1"></i> AEO &amp; GEO (AI Search, Local Geo &amp; Structured Data)</span>
+                <span class="badge bg-light text-dark">JSON-LD + /llms.txt</span>
+            </div>
+            <div class="card-body">
+                @php
+                    $aeoEnabled = old('aeo_geo_enabled', $settings['aeo_geo_enabled'] ?? '1') == '1';
+                    $llmsEnabled = old('llms_txt_enabled', $settings['llms_txt_enabled'] ?? '1') == '1';
+                    $aeoFaqsList = getAeoFaqs();
+                @endphp
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="form-check form-switch">
+                            <input type="hidden" name="aeo_geo_enabled" value="0">
+                            <input class="form-check-input" type="checkbox" name="aeo_geo_enabled" id="aeo_geo_enabled" value="1" {{ $aeoEnabled ? 'checked' : '' }}>
+                            <label class="form-check-label fw-semibold" for="aeo_geo_enabled">Enable JSON-LD Schema (School, WebSite, FAQPage, Events, Notices) &amp; Local GEO Tags</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check form-switch">
+                            <input type="hidden" name="llms_txt_enabled" value="0">
+                            <input class="form-check-input" type="checkbox" name="llms_txt_enabled" id="llms_txt_enabled" value="1" {{ $llmsEnabled ? 'checked' : '' }}>
+                            <label class="form-check-label fw-semibold" for="llms_txt_enabled">Enable <code>/llms.txt</code> for ChatGPT, Perplexity, Gemini &amp; Claude</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">GEO Region Code (ISO 3166-2)</label>
+                        <input name="geo_region" class="form-control" placeholder="BD-B" value="{{ old('geo_region', $settings['geo_region'] ?? 'BD-B') }}">
+                    </div>
+                    <div class="col-md-5 mb-3">
+                        <label class="form-label">GEO Place Name</label>
+                        <input name="geo_placename" class="form-control" placeholder="Charbata, Subarnachar, Noakhali, Bangladesh" value="{{ old('geo_placename', $settings['geo_placename'] ?? '') }}">
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label class="form-label">Latitude</label>
+                        <input name="geo_latitude" class="form-control" placeholder="22.635709" value="{{ old('geo_latitude', $settings['geo_latitude'] ?? '') }}">
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label class="form-label">Longitude</label>
+                        <input name="geo_longitude" class="form-control" placeholder="91.122182" value="{{ old('geo_longitude', $settings['geo_longitude'] ?? '') }}">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Authoritative AI / GEO Summary (used in <code>/llms.txt</code>)</label>
+                    <textarea name="llms_txt_summary" class="form-control" rows="2">{{ old('llms_txt_summary', $settings['llms_txt_summary'] ?? '') }}</textarea>
+                </div>
+
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="form-label fw-semibold mb-0">AEO Frequently Asked Questions (Published as FAQPage JSON-LD &amp; in <code>/llms.txt</code>)</label>
+                        <button type="button" class="btn btn-sm btn-outline-success" onclick="addAeoFaqRow()"><i class="fas fa-plus me-1"></i> Add FAQ</button>
+                    </div>
+                    <input type="hidden" name="aeo_faq_submitted" value="1">
+                    <div id="aeoFaqRows">
+                        @forelse($aeoFaqsList as $faq)
+                            <div class="border rounded p-2 mb-2 bg-light aeo-faq-row">
+                                <div class="row g-2 align-items-start">
+                                    <div class="col-md-5">
+                                        <input type="text" name="aeo_faq_q[]" class="form-control form-control-sm" placeholder="Question" value="{{ $faq['q'] }}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <textarea name="aeo_faq_a[]" class="form-control form-control-sm" rows="2" placeholder="Concise factual answer">{{ $faq['a'] }}</textarea>
+                                    </div>
+                                    <div class="col-md-1 text-end">
+                                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.aeo-faq-row').remove()" title="Remove"><i class="fas fa-trash"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        @empty
+                            <div class="border rounded p-2 mb-2 bg-light aeo-faq-row">
+                                <div class="row g-2 align-items-start">
+                                    <div class="col-md-5">
+                                        <input type="text" name="aeo_faq_q[]" class="form-control form-control-sm" placeholder="Question">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <textarea name="aeo_faq_a[]" class="form-control form-control-sm" rows="2" placeholder="Concise factual answer"></textarea>
+                                    </div>
+                                    <div class="col-md-1 text-end">
+                                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.aeo-faq-row').remove()" title="Remove"><i class="fas fa-trash"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-3 border-info">
+            <div class="card-header d-flex justify-content-between align-items-center bg-info text-dark">
+                <span><i class="fas fa-chart-line me-1"></i> Google Search Console, GA4 &amp; Google Tag Manager (GTM)</span>
+                @php
+                    $trCfg = getTrackingConfig();
+                @endphp
+                <div class="d-flex gap-1">
+                    <span class="badge {{ $trCfg['gsc_verification_code'] ? 'bg-success' : 'bg-secondary' }}">GSC: {{ $trCfg['gsc_verification_code'] ? 'Set' : 'Off' }}</span>
+                    <span class="badge {{ $trCfg['ga4_active'] ? 'bg-success' : 'bg-secondary' }}">GA4: {{ $trCfg['ga4_active'] ? 'Active' : 'Off' }}</span>
+                    <span class="badge {{ $trCfg['gtm_active'] ? 'bg-success' : 'bg-secondary' }}">GTM: {{ $trCfg['gtm_active'] ? 'Active' : 'Off' }}</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">Google Search Console Verification Code</label>
+                        <input type="text" name="gsc_verification_code" class="form-control" placeholder="Paste code or full <meta name='google-site-verification' ...> tag" value="{{ old('gsc_verification_code', $settings['gsc_verification_code'] ?? '') }}">
+                        <small class="form-text text-muted">HTML tag verification from Google Search Console. You can paste either the content value or the entire meta tag.</small>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">Bing Webmaster Verification Code (Optional)</label>
+                        <input type="text" name="bing_verification_code" class="form-control" placeholder="msvalidate.01 content token" value="{{ old('bing_verification_code', $settings['bing_verification_code'] ?? '') }}">
+                        <small class="form-text text-muted">Helps Bing &amp; ChatGPT Search index and verify your site.</small>
+                    </div>
+                </div>
+
+                <hr class="my-2">
+                <div class="row mt-3">
+                    <div class="col-md-6 mb-3">
+                        <div class="form-check form-switch mb-2">
+                            <input type="hidden" name="ga4_enabled" value="0">
+                            <input class="form-check-input" type="checkbox" name="ga4_enabled" id="ga4_enabled" value="1" {{ old('ga4_enabled', $settings['ga4_enabled'] ?? '0') == '1' ? 'checked' : '' }}>
+                            <label class="form-check-label fw-semibold" for="ga4_enabled">Enable Google Analytics 4 (GA4)</label>
+                        </div>
+                        <label class="form-label">GA4 Measurement ID</label>
+                        <input type="text" name="ga4_measurement_id" class="form-control" placeholder="G-XXXXXXXXXX" value="{{ old('ga4_measurement_id', $settings['ga4_measurement_id'] ?? '') }}">
+                        <small class="form-text text-muted">Format: <code>G-XXXXXXXXXX</code> (from GA4 Admin → Data Streams)</small>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="form-check form-switch mb-2">
+                            <input type="hidden" name="gtm_enabled" value="0">
+                            <input class="form-check-input" type="checkbox" name="gtm_enabled" id="gtm_enabled" value="1" {{ old('gtm_enabled', $settings['gtm_enabled'] ?? '0') == '1' ? 'checked' : '' }}>
+                            <label class="form-check-label fw-semibold" for="gtm_enabled">Enable Google Tag Manager (GTM)</label>
+                        </div>
+                        <label class="form-label">GTM Container ID</label>
+                        <input type="text" name="gtm_container_id" class="form-control" placeholder="GTM-XXXXXXX" value="{{ old('gtm_container_id', $settings['gtm_container_id'] ?? '') }}">
+                        <small class="form-text text-muted">Format: <code>GTM-XXXXXXX</code> (automatically outputs both <code>&lt;head&gt;</code> script &amp; <code>&lt;body&gt;</code> noscript)</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-3 border-dark">
+            <div class="card-header d-flex justify-content-between align-items-center bg-dark text-white">
+                <span><i class="fab fa-meta me-1"></i> Meta Pixel &amp; Meta Conversions API (CAPI)</span>
+                <div class="d-flex gap-1">
+                    <span class="badge {{ $trCfg['meta_pixel_active'] ? 'bg-success' : 'bg-secondary' }}">Pixel: {{ $trCfg['meta_pixel_active'] ? 'Active' : 'Off' }}</span>
+                    <span class="badge {{ $trCfg['meta_capi_active'] ? 'bg-success' : 'bg-secondary' }}">CAPI: {{ $trCfg['meta_capi_active'] ? 'Active' : 'Off' }}</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-light border py-2 small mb-3">
+                    <strong>Tracked Events (with Automatic Browser + Server <code>event_id</code> Deduplication):</strong>
+                    <code>PageView</code> (all public pages), <code>Lead</code> (Online Admission), <code>Contact</code> (Contact Form), and <code>SubmitApplication</code> (Career Application). User email, phone &amp; name are SHA-256 hashed before sending to Meta CAPI.
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="form-check form-switch mb-2">
+                            <input type="hidden" name="meta_pixel_enabled" value="0">
+                            <input class="form-check-input" type="checkbox" name="meta_pixel_enabled" id="meta_pixel_enabled" value="1" {{ old('meta_pixel_enabled', $settings['meta_pixel_enabled'] ?? '0') == '1' ? 'checked' : '' }}>
+                            <label class="form-check-label fw-semibold" for="meta_pixel_enabled">Enable Meta Pixel (Browser Tracking)</label>
+                        </div>
+                        <label class="form-label">Meta Pixel / Dataset ID</label>
+                        <input type="text" name="meta_pixel_id" class="form-control" placeholder="123456789012345" value="{{ old('meta_pixel_id', $settings['meta_pixel_id'] ?? '') }}">
+                        <small class="form-text text-muted">Numeric Dataset / Pixel ID from Meta Events Manager (shared by Pixel &amp; CAPI)</small>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="form-check form-switch mb-2">
+                            <input type="hidden" name="meta_capi_enabled" value="0">
+                            <input class="form-check-input" type="checkbox" name="meta_capi_enabled" id="meta_capi_enabled" value="1" {{ old('meta_capi_enabled', $settings['meta_capi_enabled'] ?? '0') == '1' ? 'checked' : '' }}>
+                            <label class="form-check-label fw-semibold" for="meta_capi_enabled">Enable Meta Conversions API (Server-Side CAPI)</label>
+                        </div>
+                        <label class="form-label">Meta CAPI Access Token</label>
+                        <div class="input-group">
+                            <input type="password" name="meta_capi_access_token" id="meta_capi_access_token" class="form-control" placeholder="{{ !empty($settings['meta_capi_access_token']) ? '•••••••• (Saved — leave blank to keep current)' : 'EAA...' }}" value="" autocomplete="new-password">
+                            <button type="button" class="btn btn-outline-secondary" onclick="toggleSecretVisibility('meta_capi_access_token', this)" title="Show/Hide">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <small class="form-text text-muted">
+                            @if(!empty($settings['meta_capi_access_token']))
+                                <span class="text-success">Access Token is saved. Leave blank to keep it, or paste a new token to replace it.</span>
+                            @else
+                                Generate in Meta Events Manager → Settings → Conversions API → Generate Access Token
+                            @endif
+                        </small>
+                    </div>
+                </div>
+
+                <div class="row align-items-end">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Meta Test Event Code (Optional)</label>
+                        <input type="text" name="meta_capi_test_event_code" class="form-control" placeholder="TEST12345 (clear when live)" value="{{ old('meta_capi_test_event_code', $settings['meta_capi_test_event_code'] ?? '') }}">
+                        <small class="form-text text-muted">Use while testing in Meta Test Events; leave empty in production.</small>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Graph API Version</label>
+                        <input type="text" name="meta_capi_api_version" class="form-control" placeholder="v21.0" value="{{ old('meta_capi_api_version', $settings['meta_capi_api_version'] ?? 'v21.0') }}">
+                    </div>
+                    <div class="col-md-5 mb-3">
+                        <button type="button" class="btn btn-outline-dark" id="testMetaCapiBtn" onclick="testMetaCapiConnection()">
+                            <i class="fas fa-vial me-1"></i> Send Test CAPI Event
+                        </button>
+                        <span id="testMetaCapiResult" class="ms-2 small"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="card mb-3 border-primary">
             <div class="card-header d-flex justify-content-between align-items-center bg-primary text-white">
                 <span><i class="fas fa-shield-alt me-1"></i> Cloudflare Turnstile CAPTCHA</span>
@@ -579,5 +840,46 @@ function toggleSecretVisibility(inputId, btn) {
         icon.classList.remove('fa-eye-slash');
         icon.classList.add('fa-eye');
     }
+}
+function addAeoFaqRow() {
+    const container = document.getElementById('aeoFaqRows');
+    const div = document.createElement('div');
+    div.className = 'border rounded p-2 mb-2 bg-light aeo-faq-row';
+    div.innerHTML = '<div class="row g-2 align-items-start">'
+        + '<div class="col-md-5"><input type="text" name="aeo_faq_q[]" class="form-control form-control-sm" placeholder="Question"></div>'
+        + '<div class="col-md-6"><textarea name="aeo_faq_a[]" class="form-control form-control-sm" rows="2" placeholder="Concise factual answer"></textarea></div>'
+        + '<div class="col-md-1 text-end"><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest(\'.aeo-faq-row\').remove()" title="Remove"><i class="fas fa-trash"></i></button></div>'
+        + '</div>';
+    container.appendChild(div);
+}
+function testMetaCapiConnection() {
+    const btn = document.getElementById('testMetaCapiBtn');
+    const out = document.getElementById('testMetaCapiResult');
+    btn.disabled = true;
+    out.className = 'ms-2 small text-muted';
+    out.textContent = 'Testing... (Save Settings first if you just changed keys)';
+    fetch(@json(route('admin.settings.test-meta-capi')), {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': @json(csrf_token())
+        },
+        body: JSON.stringify({})
+    })
+    .then(r => r.json().then(d => ({ ok: r.ok, data: d })))
+    .then(({ ok, data }) => {
+        if (ok && data.sent) {
+            out.className = 'ms-2 small text-success fw-semibold';
+            out.textContent = 'Success! events_received=' + (data.events_received ?? 1) + (data.fbtrace_id ? ' (' + data.fbtrace_id + ')' : '');
+        } else {
+            out.className = 'ms-2 small text-danger fw-semibold';
+            out.textContent = data.error || data.reason || 'Test failed.';
+        }
+    })
+    .catch(err => {
+        out.className = 'ms-2 small text-danger fw-semibold';
+        out.textContent = 'Network error: ' + err.message;
+    })
+    .finally(() => { btn.disabled = false; });
 }
 </script>

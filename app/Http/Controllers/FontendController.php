@@ -407,9 +407,29 @@ class FontendController extends Controller
             ])->withInput();
         }
 
-        // Here you can save to database or send email
-        // For now, just redirect back with success
-        return back()->with('success', 'Thank you! Your message has been sent successfully. We will get back to you soon.');
+        // Server-side Meta Conversions API + deduplicated browser conversion flash
+        $eventId = 'contact_' . \Illuminate\Support\Str::uuid()->toString();
+        $customData = ['content_name' => 'Contact Form', 'content_category' => $validated['subject'] ?? 'Inquiry'];
+        app(\App\Services\MetaConversionsApiService::class)->sendEvent(
+            'Contact',
+            $request,
+            [
+                'email' => $validated['email'] ?? null,
+                'phone' => $validated['phone'] ?? null,
+                'first_name' => $validated['name'] ?? null,
+            ],
+            $customData,
+            $eventId
+        );
+
+        return back()->with([
+            'success' => 'Thank you! Your message has been sent successfully. We will get back to you soon.',
+            'tracking_conversion_event' => [
+                'event_name' => 'Contact',
+                'event_id' => $eventId,
+                'custom_data' => $customData,
+            ],
+        ]);
     }
 }
 

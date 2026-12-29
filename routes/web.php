@@ -102,6 +102,11 @@ Route::get('gallery-details/{id}', [FontendController::class, 'gallery_details']
 Route::post('/api/visitor/track', [\App\Http\Controllers\VisitorController::class, 'track'])->middleware('throttle:visitor-track')->name('visitor.track');
 Route::get('/api/visitor/stats', [\App\Http\Controllers\VisitorController::class, 'getStats'])->middleware('throttle:visitor-track')->name('visitor.stats');
 
+// SEO, AEO, GEO & Meta CAPI PageView routes
+Route::get('/sitemap.xml', [\App\Http\Controllers\SeoController::class, 'sitemap'])->name('seo.sitemap');
+Route::get('/llms.txt', [\App\Http\Controllers\SeoController::class, 'llms'])->name('seo.llms');
+Route::post('/api/meta/capi-pageview', [\App\Http\Controllers\SeoController::class, 'capiPageView'])->middleware('throttle:visitor-track')->name('meta.capi.pageview');
+
 Route::get('/locale/{locale}', [\App\Http\Controllers\LanguageController::class, 'switchLocale'])->name('locale.switch');
 
 // Authentication routes (admin controllers / admin views)

@@ -42,20 +42,35 @@ if (! function_exists('getSiteSettings')) {
         }
         return [
             'app_name' => localizedSetting($all, 'app_name', 'ড্রিম ভ্যালি স্কুল'),
+            'app_name_en' => $all['app_name_en'] ?? 'Dream Valley School',
+            'app_name_bn' => $all['app_name_bn'] ?? 'ড্রিম ভ্যালি স্কুল',
             'site_tagline' => localizedSetting($all, 'site_tagline', 'স্বপ্ন ডানা মেলুক জ্ঞানের আলোয়, হৃদয় বিকশিত হয় কুরআনের আলোতে।'),
             'logo_light' => $all['logo_light'] ?? null,
             'logo_dark' => $all['logo_dark'] ?? null,
             'favicon' => $all['favicon'] ?? null,
-            'meta_title' => localizedSetting($all, 'meta_title', 'ড্রিম ভ্যালি স্কুল'),
-            'meta_description' => localizedSetting($all, 'meta_description', 'স্বপ্ন ডানা মেলুক জ্ঞানের আলোয়, হৃদয় বিকশিত হয় কুরআনের আলোতে।'),
-            'meta_keywords' => localizedSetting($all, 'meta_keywords', 'school,college,education'),
+            'meta_title' => localizedSetting($all, 'meta_title', $all['seo_title'] ?? 'ড্রিম ভ্যালি স্কুল'),
+            'meta_description' => localizedSetting($all, 'seo_content', localizedSetting($all, 'meta_description', 'ড্রিম ভ্যালি স্কুল নোয়াখালীর সুবর্ণচরের চরবাটায় অবস্থিত একটি আধুনিক ইসলামিক শিক্ষা প্রতিষ্ঠান।')),
+            'meta_keywords' => localizedSetting($all, 'seo_keyword', localizedSetting($all, 'meta_keywords', 'ড্রিম ভ্যালি স্কুল, Dream Valley School, Islamic School Noakhali, Hifzul Quran Academy')),
+            'seo_og_image' => $all['seo_og_image'] ?? null,
+            'seo_robots' => $all['seo_robots'] ?? 'index, follow',
+            'seo_canonical_base' => rtrim((string) ($all['seo_canonical_base'] ?? config('app.url', 'https://dreamvalleyschool.com')), '/'),
+            'seo_twitter_handle' => $all['seo_twitter_handle'] ?? '',
+            'aeo_geo_enabled' => ($all['aeo_geo_enabled'] ?? '1') != '0',
+            'geo_region' => $all['geo_region'] ?? 'BD-B',
+            'geo_placename' => $all['geo_placename'] ?? 'Charbata, Subarnachar, Noakhali, Bangladesh',
+            'geo_latitude' => $all['geo_latitude'] ?? '22.635709',
+            'geo_longitude' => $all['geo_longitude'] ?? '91.122182',
+            'llms_txt_enabled' => ($all['llms_txt_enabled'] ?? '1') != '0',
+            'llms_txt_summary' => $all['llms_txt_summary'] ?? '',
+            'aeo_faqs' => $all['aeo_faqs'] ?? '',
             'default_video' => $all['default_video'] ?? null,
             'school_address' => $all['school_address'] ?? 'চরবাটা, সুবর্ণচর, নোয়াখালী',
             'school_phone' => $all['school_phone'] ?? '01711222111',
             'school_mail' => $all['school_mail'] ?? 'info@dreamvalleyschool.com',
-            'school_email' => $all['school_email'] ?? 'info@dreamvalleyschool.com',
+            'school_email' => $all['school_email'] ?? ($all['school_mail'] ?? 'info@dreamvalleyschool.com'),
             'school_eiin' => $all['school_eiin'] ?? '111111',
             'school_founded' => $all['school_founded'] ?? '2025',
+            'school_opening_hours' => $all['school_opening_hours'] ?? '',
             'footer_copyright' => localizedSetting($all, 'footer_copyright', '© 2025 Dream Valley School. All rights reserved.'),
             // Complaint Redressal (three officers)
             'complaint_officer_1_name' => $all['complaint_officer_1_name'] ?? ($all['complaint_officer_name'] ?? 'নিস্পত্তি কারী ১'),
@@ -212,5 +227,98 @@ if (! function_exists('verifyTurnstileToken')) {
             \Illuminate\Support\Facades\Log::warning('Cloudflare Turnstile verification error: ' . $e->getMessage());
             return false;
         }
+    }
+}
+
+if (! function_exists('extractVerificationToken')) {
+    /**
+     * Allow admins to paste either the raw verification token or the full <meta ... content="..."> tag.
+     */
+    function extractVerificationToken(?string $raw): string
+    {
+        $val = trim((string) $raw);
+        if ($val === '') {
+            return '';
+        }
+        if (preg_match('/content\s*=\s*["\']([^"\']+)["\']/i', $val, $m)) {
+            return trim($m[1]);
+        }
+        return trim(strip_tags($val));
+    }
+}
+
+if (! function_exists('getTrackingConfig')) {
+    /**
+     * Get validated GA4, GTM, Google Search Console, Bing, Meta Pixel, and Meta CAPI settings.
+     */
+    function getTrackingConfig(): array
+    {
+        $all = \App\Models\Setting::allCached();
+
+        $ga4Flag = ($all['ga4_enabled'] ?? '0') == '1';
+        $ga4Id = strtoupper(trim((string) ($all['ga4_measurement_id'] ?? '')));
+        $ga4Valid = (bool) preg_match('/^G-[A-Z0-9]{4,20}$/', $ga4Id);
+
+        $gtmFlag = ($all['gtm_enabled'] ?? '0') == '1';
+        $gtmId = strtoupper(trim((string) ($all['gtm_container_id'] ?? '')));
+        $gtmValid = (bool) preg_match('/^GTM-[A-Z0-9]{4,20}$/', $gtmId);
+
+        $pixelFlag = ($all['meta_pixel_enabled'] ?? '0') == '1';
+        $pixelId = preg_replace('/\D+/', '', (string) ($all['meta_pixel_id'] ?? ''));
+        $pixelValid = strlen($pixelId) >= 5 && strlen($pixelId) <= 25;
+
+        $capiFlag = ($all['meta_capi_enabled'] ?? '0') == '1';
+        $capiToken = trim((string) ($all['meta_capi_access_token'] ?? ''));
+        $capiTestCode = trim((string) ($all['meta_capi_test_event_code'] ?? ''));
+        $capiVersion = trim((string) ($all['meta_capi_api_version'] ?? 'v21.0'));
+        if (! preg_match('/^v\d+\.\d+$/', $capiVersion)) {
+            $capiVersion = 'v21.0';
+        }
+
+        return [
+            'gsc_verification_code' => extractVerificationToken($all['gsc_verification_code'] ?? ''),
+            'bing_verification_code' => extractVerificationToken($all['bing_verification_code'] ?? ''),
+            'ga4_enabled' => $ga4Flag,
+            'ga4_measurement_id' => $ga4Id,
+            'ga4_active' => $ga4Flag && $ga4Valid,
+            'gtm_enabled' => $gtmFlag,
+            'gtm_container_id' => $gtmId,
+            'gtm_active' => $gtmFlag && $gtmValid,
+            'meta_pixel_enabled' => $pixelFlag,
+            'meta_pixel_id' => $pixelId,
+            'meta_pixel_active' => $pixelFlag && $pixelValid,
+            'meta_capi_enabled' => $capiFlag,
+            'meta_capi_access_token' => $capiToken,
+            'meta_capi_test_event_code' => $capiTestCode,
+            'meta_capi_api_version' => $capiVersion,
+            'meta_capi_active' => $capiFlag && $pixelValid && $capiToken !== '',
+        ];
+    }
+}
+
+if (! function_exists('getAeoFaqs')) {
+    /**
+     * Parse AEO FAQ pairs from settings JSON into a clean array of ['q' => ..., 'a' => ...].
+     */
+    function getAeoFaqs(): array
+    {
+        $raw = \App\Models\Setting::get('aeo_faqs', '');
+        if (! is_string($raw) || trim($raw) === '') {
+            return [];
+        }
+        $decoded = json_decode($raw, true);
+        if (! is_array($decoded)) {
+            return [];
+        }
+        $clean = [];
+        foreach ($decoded as $item) {
+            if (! is_array($item)) continue;
+            $q = trim((string) ($item['q'] ?? $item['question'] ?? ''));
+            $a = trim((string) ($item['a'] ?? $item['answer'] ?? ''));
+            if ($q !== '' && $a !== '') {
+                $clean[] = ['q' => $q, 'a' => $a];
+            }
+        }
+        return $clean;
     }
 }

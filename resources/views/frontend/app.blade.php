@@ -7,14 +7,7 @@
     @php
         $siteSettings = getSiteSettings();
     @endphp
-    <title>@yield('title', $siteSettings['meta_title'] ?? 'ড্রিম ভ্যালি স্কুল')</title>
-    <meta name="description" content="{{ $siteSettings['meta_description'] ?? 'Quality education with character building' }}">
-    <meta name="keywords" content="{{ $siteSettings['meta_keywords'] ?? 'school,college,education' }}">
-    @if($siteSettings['favicon'])
-        <link rel="icon" href="{{ asset('/storage/uploads/settings/'.$siteSettings['logo_light']) }}" type="image/x-icon">
-    @else
-     <link rel="icon" href="{{ asset('/storage/uploads/settings/'.$siteSettings['logo_light']) }}" type="image/x-icon">
-    @endif
+    @include('partials.seo-head', ['siteSettings' => $siteSettings])
 
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -79,6 +72,7 @@
 </head>
 
 <body>
+    @include('partials.tracking-body')
     <!-- Top Bar -->
     @include('frontend.partials.topbar', ['settings' => $siteSettings])
 
