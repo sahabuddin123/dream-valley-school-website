@@ -55,9 +55,9 @@
                                                     <div class="mb-3">
                                                         @php $teacherImgUrl = publicStorageImageUrl($teacher->image); @endphp
                                                         @if($teacherImgUrl)
-                                                            <img src="{{ $teacherImgUrl }}" alt="{{ $teacher->name }}" class="img-fluid rounded-circle" style="width: 160px; height: 160px; object-fit: cover;">
+                                                            <img src="{{ $teacherImgUrl }}" alt="{{ $teacher->name }}" class="img-fluid rounded-3 shadow-sm" style="width: 160px; height: 180px; object-fit: cover; object-position: top;">
                                                         @else
-                                                            <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto" style="width: 160px; height: 160px;">
+                                                            <div class="rounded-3 bg-light d-flex align-items-center justify-content-center mx-auto shadow-sm" style="width: 160px; height: 180px;">
                                                                 <i class="fas fa-user fa-2x text-secondary"></i>
                                                             </div>
                                                         @endif
