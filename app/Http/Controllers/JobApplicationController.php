@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\JobApplication;
+use App\Models\CareerJob;
+use Illuminate\Http\Request;
+
+class JobApplicationController extends Controller
+{
+    /**
+     * Store a new job application (frontend)
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'career_job_id' => 'required|exists:career_jobs,id',
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'phone' => 'required|string|max:20',
+            'cover_letter' => 'required|string',
+            'resume' => 'required|file|mimes:pdf,doc,docx|max:5120', // 5MB max
+        ]);
+
+        $job = CareerJob::findOrFail($request->career_job_id);
+
+        // Check if application deadline has passed
+        if($job->deadline && $job->deadline->isPast()) {
+            return redirect()->back()->with('error', 'Application deadline has passed.');
+        }
+
+        // Check if already applied
+        $existingApp = JobApplication::where('career_job_id', $job->id)
+            ->where('email', $request->email)
+            ->first();
+
+        if($existingApp) {
+            return redirect()->back()->with('error', 'You have already applied for this job.');
+        }
+
+        // Store resume file
+        $resumePath = null;
+        if($request->hasFile('resume')) {
+            $file = $request->file('resume');
+            $filename = time() . '_' . $request->name . '.' . $file->getClientOriginalExtension();
+            $resumePath = $file->storeAs('uploads/resumes', $filename, 'public');
+        }
+
+        // Create application
+        JobApplication::create([
+            'career_job_id' => $job->id,
+            'name' => $request->name,
+            'email' => $request->email,
+            'phone' => $request->phone,
+            'cover_letter' => $request->cover_letter,
+            'resume' => basename($resumePath),
+            'status' => 'pending',
+        ]);
+
+        return redirect()->back()->with('success', 'Your application has been submitted successfully. We will review it and contact you soon.');
+    }
+}

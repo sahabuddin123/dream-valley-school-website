@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Event;
+use App\Models\EventCategory;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+
+class EventController extends Controller
+{
+    public function index()
+    {
+        $events = Event::with('category')->orderBy('eventDate', 'desc')->paginate(15);
+        return view('admin.events.index', compact('events'));
+    }
+
+    public function create()
+    {
+        $categories = EventCategory::where('isActive', 1)->orderBy('categoryName')->get();
+        return view('admin.events.create', compact('categories'));
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'category_id' => 'nullable|exists:event_categories,id',
+            'iconName' => 'nullable|string|max:255',
+            'title_bn' => 'required|string|max:255',
+            'title_en' => 'required|string|max:255',
+            'eventDate' => 'nullable|date',
+            'msg' => 'nullable|string',
+            'msg_bn' => 'nullable|string',
+            'msg_en' => 'nullable|string',
+            'eventImage' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'isActive' => 'nullable|boolean',
+            'isHomepage' => 'nullable|boolean',
+        ]);
+
+        // populate legacy fields for backward compatibility
+        $validated['title'] = $validated['title_en'];
+        $validated['msg'] = $validated['msg_en'] ?? ($validated['msg'] ?? null);
+
+        if ($request->hasFile('eventImage')) {
+            $path = $request->file('eventImage')->store('events', 'public');
+            $validated['eventImage'] = $path;
+        }
+
+        Event::create($validated);
+
+        return redirect()->route('admin.events.index')->with('success', 'Event created successfully.');
+    }
+
+    public function edit(Event $event)
+    {
+        $categories = EventCategory::where('isActive', 1)->orderBy('categoryName')->get();
+        return view('admin.events.edit', compact('event', 'categories'));
+    }
+
+    public function update(Request $request, Event $event)
+    {
+        $validated = $request->validate([
+            'category_id' => 'nullable|exists:event_categories,id',
+            'iconName' => 'nullable|string|max:255',
+            'title_bn' => 'required|string|max:255',
+            'title_en' => 'required|string|max:255',
+            'eventDate' => 'nullable|date',
+            'msg' => 'nullable|string',
+            'msg_bn' => 'nullable|string',
+            'msg_en' => 'nullable|string',
+            'eventImage' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'isActive' => 'nullable|boolean',
+            'isHomepage' => 'nullable|boolean',
+        ]);
+
+        // populate legacy fields for backward compatibility
+        $validated['title'] = $validated['title_en'];
+        $validated['msg'] = $validated['msg_en'] ?? ($validated['msg'] ?? null);
+
+        if ($request->hasFile('eventImage')) {
+            if ($event->eventImage && Storage::disk('public')->exists($event->eventImage)) {
+                Storage::disk('public')->delete($event->eventImage);
+            }
+            $path = $request->file('eventImage')->store('events', 'public');
+            $validated['eventImage'] = $path;
+        }
+
+        $event->update($validated);
+
+        return redirect()->route('admin.events.index')->with('success', 'Event updated successfully.');
+    }
+
+    public function destroy(Event $event)
+    {
+        if ($event->eventImage && Storage::disk('public')->exists($event->eventImage)) {
+            Storage::disk('public')->delete($event->eventImage);
+        }
+
+        $event->delete();
+
+        return redirect()->route('admin.events.index')->with('success', 'Event deleted successfully.');
+    }
+}
