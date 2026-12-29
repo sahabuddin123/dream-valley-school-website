@@ -13,11 +13,6 @@ class SecurityHeaders
         /** @var Response $response */
         $response = $next($request);
 
-        $response->headers->set('X-Content-Type-Options', 'nosniff', false);
-        $response->headers->set('X-Frame-Options', 'SAMEORIGIN', false);
-        $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin', false);
-        $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()', false);
-
         // Never cache sensitive admin, auth, or private student admission responses
         if (
             $request->is('admin')
