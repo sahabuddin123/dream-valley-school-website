@@ -19,6 +19,7 @@ use App\Models\GoverningBodyPage;
 use App\Models\ClassRoutinePage;
 use App\Models\BoardResultSscPage;
 use App\Models\AcademicCalendarSchoolPage;
+use App\Models\AcademicHoliday;
 
 class FontendController extends Controller
 {
@@ -331,11 +332,37 @@ class FontendController extends Controller
         return $this->renderView('frontend.pages.message-principle', compact('newses', 'founder'));
     }
 
-    // Academic calendar school
+    // Academic calendar school (100% DB-driven from academic_holidays + events + settings)
     public function academic_calendar_school()
     {
         $newses = $this->getNewses();
-        return $this->renderManagedPage('academic-calendar-school', 'frontend.pages.academic-calender-school', compact('newses'));
+        $calendarYear = (int) (setting('academic_calendar_year', 2027) ?: 2027);
+
+        $holidays = AcademicHoliday::where('is_active', true)
+            ->where('year', $calendarYear)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        $totalHolidayDays = (int) $holidays->where('is_reserved', false)->sum('days');
+
+        $academicEvents = Event::where('isActive', 1)
+            ->where('show_in_calendar', true)
+            ->where(function ($q) use ($calendarYear) {
+                $q->where('calendar_year', $calendarYear)->orWhereNull('calendar_year');
+            })
+            ->orderBy('sort_order')
+            ->orderBy('eventDate')
+            ->get();
+
+        $calendarNoteBn = (string) setting('academic_calendar_note_bn', '');
+        $calendarNoteEn = (string) setting('academic_calendar_note_en', '');
+
+        return $this->renderManagedPage(
+            'academic-calendar-school',
+            'frontend.pages.academic-calender-school',
+            compact('newses', 'calendarYear', 'holidays', 'totalHolidayDays', 'academicEvents', 'calendarNoteBn', 'calendarNoteEn')
+        );
     }
 
     // Academic calendar college

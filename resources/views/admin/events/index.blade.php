@@ -32,6 +32,9 @@
                         <small class="text-muted">{{ optional($event->category)->categoryName }} • {{ $event->eventDate ? $event->eventDate->format('M d, Y') : 'No date' }}</small>
                     </div>
                     <div class="text-end">
+                        @if($event->show_in_calendar)
+                            <span class="badge bg-info text-dark">Calendar {{ $event->calendar_year ?: '' }}</span>
+                        @endif
                         @if($event->isHomepage)
                             <span class="badge bg-warning">Homepage</span>
                         @endif

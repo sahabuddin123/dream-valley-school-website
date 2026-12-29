@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\EventCategory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class EventController extends Controller
@@ -30,17 +31,24 @@ class EventController extends Controller
             'title_bn' => 'required|string|max:255',
             'title_en' => 'required|string|max:255',
             'eventDate' => 'nullable|date',
+            'date_text_bn' => 'nullable|string|max:255',
+            'date_text_en' => 'nullable|string|max:255',
             'msg' => 'nullable|string',
             'msg_bn' => 'nullable|string',
             'msg_en' => 'nullable|string',
-            'eventImage' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'eventImage' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             'isActive' => 'nullable|boolean',
             'isHomepage' => 'nullable|boolean',
+            'show_in_calendar' => 'nullable|boolean',
+            'calendar_year' => 'nullable|integer|min:2020|max:2100',
+            'sort_order' => 'nullable|integer|min:0|max:9999',
         ]);
 
         // populate legacy fields for backward compatibility
         $validated['title'] = $validated['title_en'];
         $validated['msg'] = $validated['msg_en'] ?? ($validated['msg'] ?? null);
+        $validated['show_in_calendar'] = (bool) $request->input('show_in_calendar', 0);
+        $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
 
         if ($request->hasFile('eventImage')) {
             $path = $request->file('eventImage')->store('events', 'public');
@@ -48,6 +56,8 @@ class EventController extends Controller
         }
 
         Event::create($validated);
+        Cache::forget('seo.sitemap.xml');
+        Cache::forget('seo.llms.txt');
 
         return redirect()->route('admin.events.index')->with('success', 'Event created successfully.');
     }
@@ -66,17 +76,24 @@ class EventController extends Controller
             'title_bn' => 'required|string|max:255',
             'title_en' => 'required|string|max:255',
             'eventDate' => 'nullable|date',
+            'date_text_bn' => 'nullable|string|max:255',
+            'date_text_en' => 'nullable|string|max:255',
             'msg' => 'nullable|string',
             'msg_bn' => 'nullable|string',
             'msg_en' => 'nullable|string',
-            'eventImage' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'eventImage' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             'isActive' => 'nullable|boolean',
             'isHomepage' => 'nullable|boolean',
+            'show_in_calendar' => 'nullable|boolean',
+            'calendar_year' => 'nullable|integer|min:2020|max:2100',
+            'sort_order' => 'nullable|integer|min:0|max:9999',
         ]);
 
         // populate legacy fields for backward compatibility
         $validated['title'] = $validated['title_en'];
         $validated['msg'] = $validated['msg_en'] ?? ($validated['msg'] ?? null);
+        $validated['show_in_calendar'] = (bool) $request->input('show_in_calendar', 0);
+        $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
 
         if ($request->hasFile('eventImage')) {
             if ($event->eventImage && Storage::disk('public')->exists($event->eventImage)) {
@@ -87,6 +104,8 @@ class EventController extends Controller
         }
 
         $event->update($validated);
+        Cache::forget('seo.sitemap.xml');
+        Cache::forget('seo.llms.txt');
 
         return redirect()->route('admin.events.index')->with('success', 'Event updated successfully.');
     }
@@ -98,6 +117,8 @@ class EventController extends Controller
         }
 
         $event->delete();
+        Cache::forget('seo.sitemap.xml');
+        Cache::forget('seo.llms.txt');
 
         return redirect()->route('admin.events.index')->with('success', 'Event deleted successfully.');
     }

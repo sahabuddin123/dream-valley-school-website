@@ -79,6 +79,10 @@ Route::prefix('admin')
                 // Class Routine management
                 Route::resource('class-routines', \App\Http\Controllers\Admin\ClassRoutineController::class);
 
+                // Academic Calendar (DB-driven Holidays + linked Academic Events)
+                Route::put('academic-holidays/settings', [\App\Http\Controllers\Admin\AcademicHolidayController::class, 'updateSettings'])->name('academic-holidays.settings');
+                Route::resource('academic-holidays', \App\Http\Controllers\Admin\AcademicHolidayController::class)->except(['show']);
+
                 // Simple File Manager for CKEditor
                 Route::get('file-manager', [\App\Http\Controllers\Admin\FileManagerController::class, 'index'])->name('filemanager.index');
                 Route::post('file-manager/upload', [\App\Http\Controllers\Admin\FileManagerController::class, 'upload'])->name('filemanager.upload');

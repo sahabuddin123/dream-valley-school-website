@@ -21,6 +21,9 @@
              </a>
 
              @if (auth()->user()->hasRole(['superadmin', 'admin']))
+                 <a href="{{ route('admin.academic-holidays.index') }}" class="nav-link @if (request()->routeIs('admin.academic-holidays.*')) active @endif">
+                     <i class="fas fa-calendar-check"></i> Academic Calendar
+                 </a>
                  <a href="{{ route('admin.users.index') }}"
                      class="nav-link @if (request()->routeIs('admin.users.*')) active @endif">
                      <i class="fas fa-users"></i> Users

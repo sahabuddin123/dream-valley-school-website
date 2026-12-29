@@ -20,19 +20,22 @@
                 <p>{{ $isBn ? 'ড্রিম ভ্যালি স্কুলের একাডেমিক ও সহশিক্ষা ইভেন্টসমূহ দেখুন।' : 'Stay updated with the latest and upcoming academic events at our school.' }}</p>
             </div>
 
-            <div class="alert alert-success border-start border-4 border-success mb-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
-                <div>
-                    <i class="fas fa-handshake me-2"></i>
-                    @if($isBn)
-                        <strong>নিয়মিত মাসিক কার্যক্রম:</strong> প্রত্যেক মাসের ১ম শনিবার — <strong>Teachers and Parents Collaboration</strong>।
-                    @else
-                        <strong>Monthly Program:</strong> Every 1st Saturday of the month — <strong>Teachers and Parents Collaboration</strong>.
-                    @endif
+            @php
+                $monthlyNote = $isBn
+                    ? setting('academic_calendar_note_bn', 'প্রত্যেক মাসের ১ম শনিবার — Teachers and Parents Collaboration।')
+                    : setting('academic_calendar_note_en', 'Every 1st Saturday of the month — Teachers and Parents Collaboration.');
+            @endphp
+            @if(!empty($monthlyNote))
+                <div class="alert alert-success border-start border-4 border-success mb-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <div>
+                        <i class="fas fa-handshake me-2"></i>
+                        <strong>{{ $isBn ? 'নিয়মিত মাসিক কার্যক্রম:' : 'Monthly Program:' }}</strong> {{ $monthlyNote }}
+                    </div>
+                    <a href="{{ route('calendar-school') }}" class="btn btn-sm btn-success">
+                        <i class="fas fa-calendar-alt me-1"></i> {{ $isBn ? 'একাডেমিক ক্যালেন্ডার দেখুন' : 'View Academic Calendar' }}
+                    </a>
                 </div>
-                <a href="{{ route('calendar-school') }}" class="btn btn-sm btn-success">
-                    <i class="fas fa-calendar-alt me-1"></i> {{ $isBn ? 'একাডেমিক ক্যালেন্ডার দেখুন' : 'View Academic Calendar' }}
-                </a>
-            </div>
+            @endif
 
             <div class="category-filter">
                 <button class="btn btn-primary filter-btn" data-category="all"

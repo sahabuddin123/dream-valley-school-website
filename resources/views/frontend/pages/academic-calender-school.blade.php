@@ -66,13 +66,122 @@
                     <div class="card shadow-sm mb-4">
                         <div class="card-body p-4 p-md-5">
                             <div class="post-content mb-4" id="description">
-                                @php $coverUrl = (isset($page) && $page->cover_image) ? publicStorageImageUrl($page->cover_image) : null; @endphp
+                                @php
+                                    $coverUrl = (isset($page) && $page->cover_image) ? publicStorageImageUrl($page->cover_image) : null;
+                                    $customIntro = isset($page) ? trim((string) $page->localized('content')) : '';
+                                    $displayYear = $isBn ? toBanglaNumber($calendarYear ?? 2027) : ($calendarYear ?? 2027);
+                                    $calendarNote = $isBn ? ($calendarNoteBn ?? '') : ($calendarNoteEn ?? '');
+                                @endphp
                                 @if($coverUrl)
                                     <img src="{{ $coverUrl }}" class="img-fluid rounded mb-4" alt="{{ $headingTitle }}">
                                 @endif
-                                @if(isset($page) && $page->localized('content'))
-                                    {!! $page->localized('content') !!}
-                                @else
+                                @if($customIntro !== '')
+                                    <div class="mb-4">{!! $customIntro !!}</div>
+                                @endif
+
+                                {{-- 1. Holiday List from `academic_holidays` DB table --}}
+                                @if(isset($holidays) && $holidays->isNotEmpty())
+                                    <div class="academic-calendar-wrapper">
+                                        <div class="text-center mb-4 pb-3 border-bottom border-2 border-dark">
+                                            <h2 class="fw-bold mb-1" style="color: var(--primary-color, #007f3d);">
+                                                {{ $isBn ? "ছুটির তালিকা - {$displayYear}" : "Holiday List - {$displayYear}" }}
+                                            </h2>
+                                            <p class="text-muted mb-0">
+                                                {{ $isBn ? 'ড্রিম ভ্যালি স্কুল — চরবাটা, সুবর্ণচর, নোয়াখালী' : 'Dream Valley School — Charbata, Subarnachar, Noakhali' }}
+                                            </p>
+                                        </div>
+
+                                        <div class="table-responsive">
+                                            <table class="table table-bordered table-striped table-hover align-middle calendar-holiday-table mb-0">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th class="text-center" style="width: 12%;">{{ $isBn ? 'ক্রমিক' : 'SL' }}</th>
+                                                        <th style="width: 40%;">{{ $isBn ? 'দিবস / ছুটির বিষয়' : 'Occasion / Holiday' }}</th>
+                                                        <th style="width: 48%;">{{ $isBn ? 'তারিখ ও বার' : 'Date & Day' }}</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach($holidays as $holiday)
+                                                        <tr>
+                                                            <td class="text-center fw-semibold">{{ $isBn ? toBanglaNumber($loop->iteration) : $loop->iteration }}</td>
+                                                            <td>{{ $isBn ? $holiday->title_bn : $holiday->title_en }}</td>
+                                                            <td>{{ $isBn ? $holiday->date_text_bn : $holiday->date_text_en }}</td>
+                                                        </tr>
+                                                    @endforeach
+                                                </tbody>
+                                                <tfoot>
+                                                    <tr class="table-secondary fw-bold">
+                                                        <td class="text-center">{{ $isBn ? 'মোট' : 'Total' }}</td>
+                                                        <td>{{ $isBn ? 'মোট ছুটি' : 'Total Holidays' }}</td>
+                                                        <td>
+                                                            @if($isBn)
+                                                                {{ toBanglaNumber($totalHolidayDays ?? 0) }} দিন (সংরক্ষিত ছুটি ব্যতীত)
+                                                            @else
+                                                                {{ $totalHolidayDays ?? 0 }} Days (Excluding Reserved Holidays)
+                                                            @endif
+                                                        </td>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
+                                    </div>
+                                @endif
+
+                                {{-- 2. Academic Events from `events` DB table --}}
+                                @if(isset($academicEvents) && $academicEvents->isNotEmpty())
+                                    <div class="academic-events-wrapper mt-5 pt-4 border-top border-2">
+                                        <div class="text-center mb-4 pb-3 border-bottom border-2 border-dark">
+                                            <h2 class="fw-bold mb-1" style="color: var(--primary-color, #007f3d);">
+                                                {{ $isBn ? "একাডেমিক ইভেন্টস - {$displayYear} (Academic Events)" : "Academic Events - {$displayYear}" }}
+                                            </h2>
+                                            <p class="text-muted mb-0">
+                                                {{ $isBn ? 'ড্রিম ভ্যালি স্কুল — বাৎসরিক একাডেমিক ও সহশিক্ষা কার্যক্রম' : 'Dream Valley School — Annual Academic & Co-Curricular Events' }}
+                                            </p>
+                                        </div>
+
+                                        <div class="table-responsive">
+                                            <table class="table table-bordered table-striped table-hover align-middle calendar-holiday-table mb-3">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th class="text-center" style="width: 12%;">{{ $isBn ? 'ক্রমিক' : 'SL' }}</th>
+                                                        <th style="width: 44%;">{{ $isBn ? 'ইভেন্ট / কার্যক্রমের নাম' : 'Event / Activity' }}</th>
+                                                        <th style="width: 44%;">{{ $isBn ? 'তারিখ ও বার' : 'Date & Day' }}</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach($academicEvents as $ev)
+                                                        <tr>
+                                                            <td class="text-center fw-semibold">{{ $isBn ? toBanglaNumber($loop->iteration) : $loop->iteration }}</td>
+                                                            <td>
+                                                                <a href="{{ route('event-details', $ev->id) }}" class="text-decoration-none text-dark fw-medium">
+                                                                    {{ $ev->localized('title') }}
+                                                                </a>
+                                                            </td>
+                                                            <td>
+                                                                @if($isBn)
+                                                                    {{ $ev->date_text_bn ?: ($ev->eventDate ? $ev->eventDate->format('d F Y') : '') }}
+                                                                @else
+                                                                    {{ $ev->date_text_en ?: ($ev->eventDate ? $ev->eventDate->format('d F Y') : '') }}
+                                                                @endif
+                                                            </td>
+                                                        </tr>
+                                                    @endforeach
+                                                </tbody>
+                                            </table>
+                                        </div>
+
+                                        @if($calendarNote !== '')
+                                            <div class="alert alert-success border-start border-4 border-success mb-0 d-flex align-items-center" role="alert">
+                                                <i class="fas fa-handshake fa-lg me-3"></i>
+                                                <div>
+                                                    <strong>{{ $isBn ? 'বিশেষ কার্যক্রম:' : 'Monthly Program:' }}</strong> {{ $calendarNote }}
+                                                </div>
+                                            </div>
+                                        @endif
+                                    </div>
+                                @endif
+
+                                @if((!isset($holidays) || $holidays->isEmpty()) && (!isset($academicEvents) || $academicEvents->isEmpty()) && $customIntro === '')
                                     <div class="alert alert-secondary mb-0">{{ $isBn ? 'একাডেমিক ক্যালেন্ডার দ্রুত আপলোড করা হবে।' : 'Academic calendar will be uploaded soon.' }}</div>
                                 @endif
                             </div>
