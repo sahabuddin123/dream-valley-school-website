@@ -114,8 +114,8 @@ if (file_exists(__DIR__ . '/admin.php')) {
     require __DIR__ . '/admin.php';
 }
 
-// Media Library routes (Admin - authenticated)
-Route::prefix('admin/media')->middleware(['web', 'auth'])->group(function () {
+// Media Library routes (Admin - authenticated admin/superadmin only)
+Route::prefix('admin/media')->middleware(['web', 'auth', 'role:superadmin,admin'])->group(function () {
     Route::get('/', [MediaController::class, 'index'])->name('admin.media.index');
     Route::get('/folders', [MediaController::class, 'getFolders'])->name('admin.media.folders');
     Route::post('/folder/create', [MediaController::class, 'createFolder'])->name('admin.media.folder.create');

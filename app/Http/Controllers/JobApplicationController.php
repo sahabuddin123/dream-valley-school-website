@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\JobApplication;
 use App\Models\CareerJob;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class JobApplicationController extends Controller
 {
@@ -42,7 +43,9 @@ class JobApplicationController extends Controller
         $resumePath = null;
         if($request->hasFile('resume')) {
             $file = $request->file('resume');
-            $filename = time() . '_' . $request->name . '.' . $file->getClientOriginalExtension();
+            $safeName = Str::slug($request->name) ?: 'applicant';
+            $ext = strtolower($file->extension() ?: 'pdf');
+            $filename = time() . '_' . $safeName . '_' . Str::random(6) . '.' . $ext;
             $resumePath = $file->storeAs('uploads/resumes', $filename, 'public');
         }
 

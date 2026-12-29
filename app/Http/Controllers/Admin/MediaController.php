@@ -12,6 +12,14 @@ class MediaController extends Controller
 {
     protected $disk = 'public';
     protected $mediaRoot = 'media';
+    protected $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'mp4'];
+    protected $allowedMimes = [
+        'image/jpeg', 'image/png', 'image/gif', 'image/webp',
+        'application/pdf',
+        'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'video/mp4',
+    ];
 
     /**
      * Display media library index
@@ -251,7 +259,7 @@ class MediaController extends Controller
     {
         try {
             $request->validate([
-                'file' => 'required|file|max:102400', // 100MB
+                'file' => 'required|file|mimes:jpg,jpeg,png,gif,webp,pdf,doc,docx,xls,xlsx,mp4|max:51200', // 50MB
                 'path' => 'required|string',
             ]);
 
@@ -266,7 +274,12 @@ class MediaController extends Controller
             }
 
             $file = $request->file('file');
-            $fileName = time() . '_' . str_replace(' ', '_', $file->getClientOriginalName());
+            $ext = strtolower($file->extension() ?: $file->getClientOriginalExtension());
+            if (!in_array($ext, $this->allowedExtensions, true)) {
+                return response()->json(['error' => 'File type not allowed'], 422);
+            }
+            $base = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'file';
+            $fileName = time() . '_' . $base . '_' . Str::random(6) . '.' . $ext;
             $filePath = $path . '/' . $fileName;
 
             $file->storeAs($path, $fileName, $this->disk);
@@ -276,10 +289,10 @@ class MediaController extends Controller
 
             // Save to MediaFile model
             MediaFile::create([
-                'name' => $file->getClientOriginalName(),
+                'name' => basename($file->getClientOriginalName()),
                 'file_name' => $fileName,
                 'path' => str_replace('\\', '/', $filePath),
-                'extension' => strtolower($file->getClientOriginalExtension()),
+                'extension' => $ext,
                 'mime' => $mimeType,
                 'size' => $file->getSize(),
                 'folder_path' => $path !== $this->mediaRoot ? str_replace($this->mediaRoot . '/', '', $path) : null,
@@ -295,7 +308,7 @@ class MediaController extends Controller
                     'url' => asset('storage/' . str_replace('\\', '/', $filePath)),
                     'size' => $file->getSize(),
                     'sizeFormatted' => $this->formatBytes($file->getSize()),
-                    'extension' => strtolower($file->getClientOriginalExtension()),
+                    'extension' => $ext,
                     'mimeType' => $mimeType,
                     'isImage' => strpos($mimeType, 'image/') === 0,
                 ],
@@ -306,13 +319,13 @@ class MediaController extends Controller
     }
 
     /**
-     * Upload file from URL
+     * Upload file from URL (SSRF & file-type hardened)
      */
     public function uploadFromUrl(Request $request)
     {
         try {
             $request->validate([
-                'url' => 'required|url',
+                'url' => 'required|url|max:2048',
                 'path' => 'required|string',
             ]);
 
@@ -323,35 +336,69 @@ class MediaController extends Controller
                 return response()->json(['error' => 'Invalid path'], 403);
             }
 
+            // SSRF protection: only public HTTP(S) hosts
+            $parsed = parse_url($url);
+            $scheme = strtolower($parsed['scheme'] ?? '');
+            $host = $parsed['host'] ?? '';
+            if (!in_array($scheme, ['http', 'https'], true) || $host === '') {
+                return response()->json(['error' => 'Only HTTP/HTTPS URLs are allowed'], 422);
+            }
+            $ips = gethostbynamel($host) ?: [];
+            if (empty($ips)) {
+                return response()->json(['error' => 'Unable to resolve host'], 422);
+            }
+            foreach ($ips as $ip) {
+                if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+                    return response()->json(['error' => 'Private or reserved URLs are not allowed'], 403);
+                }
+            }
+
             if (!Storage::disk($this->disk)->exists($path)) {
                 Storage::disk($this->disk)->makeDirectory($path);
             }
 
-            // Download file
-            $fileContent = @file_get_contents($url);
-            if ($fileContent === false) {
+            $context = stream_context_create([
+                'http' => [
+                    'timeout' => 10,
+                    'follow_location' => 0,
+                    'user_agent' => 'DreamValleyMediaFetcher/1.0',
+                ],
+            ]);
+            $fileContent = @file_get_contents($url, false, $context, 0, 20 * 1024 * 1024 + 1);
+            if ($fileContent === false || strlen($fileContent) === 0) {
                 return response()->json(['error' => 'Could not download file from URL'], 400);
             }
-
-            $fileName = basename(parse_url($url, PHP_URL_PATH));
-            if (empty($fileName) || strpos($fileName, '.') === false) {
-                $fileName = time() . '_file';
-            } else {
-                $fileName = time() . '_' . $fileName;
+            if (strlen($fileContent) > 20 * 1024 * 1024) {
+                return response()->json(['error' => 'File exceeds 20MB limit'], 422);
             }
+
+            $finfo = new \finfo(FILEINFO_MIME_TYPE);
+            $mimeType = $finfo->buffer($fileContent) ?: 'application/octet-stream';
+            $mimeToExt = [
+                'image/jpeg' => 'jpg',
+                'image/png' => 'png',
+                'image/gif' => 'gif',
+                'image/webp' => 'webp',
+                'application/pdf' => 'pdf',
+            ];
+            if (!isset($mimeToExt[$mimeType])) {
+                return response()->json(['error' => 'Downloaded file type is not allowed'], 422);
+            }
+
+            $ext = $mimeToExt[$mimeType];
+            $rawName = basename((string) parse_url($url, PHP_URL_PATH));
+            $base = Str::slug(pathinfo($rawName, PATHINFO_FILENAME)) ?: 'remote';
+            $fileName = time() . '_' . $base . '_' . Str::random(6) . '.' . $ext;
 
             $filePath = $path . '/' . $fileName;
             Storage::disk($this->disk)->put(str_replace('\\', '/', $filePath), $fileContent, 'public');
 
-            $fullPath = storage_path('app/' . $this->disk . '/' . str_replace('\\', '/', $filePath));
-            $mimeType = mime_content_type($fullPath) ?: 'application/octet-stream';
-
             // Save to MediaFile model
             MediaFile::create([
-                'name' => basename(parse_url($url, PHP_URL_PATH)),
+                'name' => $base . '.' . $ext,
                 'file_name' => $fileName,
                 'path' => str_replace('\\', '/', $filePath),
-                'extension' => strtolower(pathinfo($fileName, PATHINFO_EXTENSION)),
+                'extension' => $ext,
                 'mime' => $mimeType,
                 'size' => strlen($fileContent),
                 'folder_path' => $path !== $this->mediaRoot ? str_replace($this->mediaRoot . '/', '', $path) : null,
@@ -367,7 +414,7 @@ class MediaController extends Controller
                     'url' => asset('storage/' . str_replace('\\', '/', $filePath)),
                     'size' => strlen($fileContent),
                     'sizeFormatted' => $this->formatBytes(strlen($fileContent)),
-                    'extension' => strtolower(pathinfo($fileName, PATHINFO_EXTENSION)),
+                    'extension' => $ext,
                     'mimeType' => $mimeType,
                     'isImage' => strpos($mimeType, 'image/') === 0,
                 ],
@@ -385,11 +432,11 @@ class MediaController extends Controller
         try {
             $request->validate([
                 'oldPath' => 'required|string',
-                'newName' => 'required|string|max:255',
+                'newName' => 'required|string|max:200|regex:/^[a-zA-Z0-9_\-\s]+$/',
             ]);
 
             $oldPath = $request->input('oldPath');
-            $newName = $request->input('newName');
+            $newName = trim($request->input('newName'));
 
             if (!$this->isPathValid($oldPath)) {
                 return response()->json(['error' => 'Invalid path'], 403);
@@ -400,9 +447,16 @@ class MediaController extends Controller
             }
 
             $parentPath = dirname($oldPath);
-            $extension = pathinfo($oldPath, PATHINFO_EXTENSION);
-            $newFileName = $newName . '.' . $extension;
+            $extension = strtolower(pathinfo($oldPath, PATHINFO_EXTENSION));
+            if (!in_array($extension, $this->allowedExtensions, true)) {
+                return response()->json(['error' => 'File type not allowed'], 422);
+            }
+            $newFileName = basename($newName) . '.' . $extension;
             $newPath = $parentPath . '/' . $newFileName;
+
+            if (!$this->isPathValid($newPath)) {
+                return response()->json(['error' => 'Invalid destination path'], 403);
+            }
 
             if (Storage::disk($this->disk)->exists($newPath)) {
                 return response()->json(['error' => 'File name already exists'], 409);
@@ -493,7 +547,10 @@ class MediaController extends Controller
      */
     protected function isPathValid($path)
     {
-        return strpos($path, '..') === false && strpos($path, $this->mediaRoot) === 0;
+        if (!is_string($path) || $path === '' || str_contains($path, "\0") || str_contains($path, '\\') || str_contains($path, '..')) {
+            return false;
+        }
+        return $path === $this->mediaRoot || str_starts_with($path, $this->mediaRoot . '/');
     }
 
     /**

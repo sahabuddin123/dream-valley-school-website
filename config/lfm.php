@@ -15,10 +15,10 @@ return [
     |--------------------------------------------------------------------------
      */
 
-    'use_package_routes'       => true,
+    'use_package_routes'       => false,
 
     //Middlewares to be applied to default routes when use_package_routes is true
-    'middlewares'              => ['web','auth'],
+    'middlewares'              => ['web', 'auth', 'role:superadmin,admin'],
 
     //The url prefix to this package.
     'url_prefix'               => 'filemanager',
@@ -115,7 +115,7 @@ return [
     // When creating folder or renaming folder/file, automatically convert to alphanumeric instead of error
     'convert_to_alphanumeric'  => false,
 
-    'should_validate_size'     => false,
+    'should_validate_size'     => true,
 
     'should_validate_mime'     => true,
 
@@ -125,10 +125,10 @@ return [
     'over_write_on_duplicate'  => false,
 
     // mimetypes of executables to prevent from uploading
-    'disallowed_mimetypes' => ['text/x-php', 'text/html', 'text/plain'],
+    'disallowed_mimetypes' => ['text/x-php', 'application/x-php', 'text/html', 'image/svg+xml', 'application/javascript', 'text/javascript'],
 
     // extensions of executables to prevent from uploading
-    'disallowed_extensions' => ['php', 'html'],
+    'disallowed_extensions' => ['php', 'phtml', 'phar', 'php3', 'php4', 'php5', 'php7', 'php8', 'html', 'htm', 'svg', 'js', 'sh'],
 
     // Item Columns
     'item_columns' => ['name', 'url', 'time', 'icon', 'is_file', 'is_image', 'thumb_url'],

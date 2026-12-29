@@ -58,9 +58,9 @@ class AdmissionController extends Controller
             'guardian_mobile' => 'nullable|string|max:30',
             'guardian_address' => 'nullable|string',
 
-            'student_photo' => 'nullable|image|max:5120',
-            'guardian_photo' => 'nullable|image|max:5120',
-            'documents.*' => 'nullable|file|max:10240',
+            'student_photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'guardian_photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'documents.*' => 'nullable|file|mimes:pdf,jpg,jpeg,png,webp,doc,docx|max:10240',
         ];
 
         // apply Rule::in if arrays present
@@ -79,14 +79,16 @@ class AdmissionController extends Controller
         // Handle files
         if ($request->hasFile('student_photo')) {
             $file = $request->file('student_photo');
-            $name = time() . '_student.' . $file->getClientOriginalExtension();
+            $ext = strtolower($file->extension() ?: 'jpg');
+            $name = time() . '_student.' . $ext;
             $file->storeAs('uploads/admissions', $name, 'public');
             $data['student_photo'] = $name;
         }
 
         if ($request->hasFile('guardian_photo')) {
             $file = $request->file('guardian_photo');
-            $name = time() . '_guardian.' . $file->getClientOriginalExtension();
+            $ext = strtolower($file->extension() ?: 'jpg');
+            $name = time() . '_guardian.' . $ext;
             $file->storeAs('uploads/admissions', $name, 'public');
             $data['guardian_photo'] = $name;
         }
@@ -94,7 +96,8 @@ class AdmissionController extends Controller
         $docs = [];
         if ($request->hasFile('documents')) {
             foreach ($request->file('documents') as $f) {
-                $n = time() . '_' . uniqid() . '.' . $f->getClientOriginalExtension();
+                $ext = strtolower($f->extension() ?: 'pdf');
+                $n = time() . '_' . uniqid() . '.' . $ext;
                 $f->storeAs('uploads/admissions', $n, 'public');
                 $docs[] = $n;
             }

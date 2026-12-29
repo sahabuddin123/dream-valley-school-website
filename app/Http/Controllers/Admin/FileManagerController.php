@@ -32,7 +32,7 @@ class FileManagerController extends Controller
         }
 
         $request->validate([
-            'upload' => 'required|file|mimes:jpg,jpeg,png,gif,svg,webp,pdf,doc,docx|max:51200'
+            'upload' => 'required|file|mimes:jpg,jpeg,png,gif,webp,pdf,doc,docx|max:51200'
         ]);
 
         $file = $request->file('upload');
@@ -97,7 +97,10 @@ class FileManagerController extends Controller
         }
 
         $request->validate(['file' => 'required|string']);
-        $file = $request->input('file');
+        $file = ltrim(str_replace('\\', '/', $request->input('file')), '/');
+        if (str_contains($file, '..') || !str_starts_with($file, 'uploads/filemanager/')) {
+            return back()->with('error', 'Invalid file path');
+        }
         if (Storage::disk('public')->exists($file)) {
             Storage::disk('public')->delete($file);
             return back()->with('success', 'File deleted');
