@@ -1,18 +1,29 @@
 @extends('frontend.app')
 
-@section('title', isset($page) ? ($page->localized('meta_title') ?: $page->localized('title')) : 'একাডেমিক ক্যালেন্ডার (স্কুল) - ড্রিম ভ্যালি স্কুল')
+@section('title', app()->getLocale() === 'bn'
+    ? (isset($page) && $page->localized('title') ? $page->localized('title') . ' - ড্রিম ভ্যালি স্কুল' : 'একাডেমিক ক্যালেন্ডার ও ছুটির তালিকা ২০২৭ - ড্রিম ভ্যালি স্কুল')
+    : (isset($page) && $page->localized('title') ? $page->localized('title') . ' - Dream Valley School' : 'Academic Calendar & Holiday List 2027 - Dream Valley School'))
 
-@section('page_header_title', 'একাডেমিক ক্যালেন্ডার (স্কুল)')
-@section('page_header_subtitle', 'সাবস্ক্রাইব করা শিক্ষাবর্ষের অ্যাকাডেমিক ক্যালেন্ডার')
-@section('page_header_icon', 'fas fa-calendar-alt')
+@if(isset($page) && !empty($page->meta_description))
+@section('meta_description', $page->meta_description)
+@endif
 
 @section('content')
-    <div class="page-header">
+    @php
+        $isBn = app()->getLocale() === 'bn';
+        $headingTitle = isset($page) && $page->localized('title')
+            ? $page->localized('title')
+            : ($isBn ? 'একাডেমিক ক্যালেন্ডার (স্কুল)' : 'Academic Calendar (School)');
+        $headingSubtitle = $isBn
+            ? 'ড্রিম ভ্যালি স্কুল — শিক্ষাবর্ষের ছুটির তালিকা ও একাডেমিক ক্যালেন্ডার'
+            : 'Dream Valley School — Official Holiday List & Academic Calendar';
+    @endphp
+    <div class="page-header d-print-none">
         <div class="container">
             <div class="row align-items-center">
                 <div class="col-lg-7">
-                    <h1 class="page-header-title">একাডেমিক ক্যালেন্ডার (স্কুল)</h1>
-                    <p class="page-header-subtitle">সাবস্ক্রাইব করা শিক্ষাবর্ষের অ্যাকাডেমিক ক্যালেন্ডার</p>
+                    <h1 class="page-header-title">{{ $headingTitle }}</h1>
+                    <p class="page-header-subtitle">{{ $headingSubtitle }}</p>
                 </div>
                 <div class="col-lg-5 d-none d-lg-block text-end">
                     <div class="display-1 opacity-80 page-header-icon">
@@ -26,6 +37,28 @@
         </svg>
     </div>
 
+    <style>
+        .calendar-holiday-table th {
+            font-weight: 700;
+            background-color: #f1f5f9 !important;
+            color: #1e293b;
+            padding: 0.8rem 0.9rem;
+        }
+        .calendar-holiday-table td {
+            padding: 0.7rem 0.9rem;
+            border-color: #cbd5e1;
+        }
+        .calendar-holiday-table tfoot td {
+            background-color: #e2e8f0 !important;
+            color: #0f172a;
+        }
+        @media print {
+            nav, footer, .topbar, .d-print-none { display: none !important; }
+            .card { box-shadow: none !important; border: none !important; }
+            section { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+        }
+    </style>
+
     <section class="section bg-light my-5 py-5">
         <div class="container">
             <div class="row justify-content-center">
@@ -33,21 +66,23 @@
                     <div class="card shadow-sm mb-4">
                         <div class="card-body p-4 p-md-5">
                             <div class="post-content mb-4" id="description">
-                                @if(isset($page) && $page->cover_image)
-                                    <img src="{{ asset('storage/' . $page->cover_image) }}" class="img-fluid mb-4" alt="{{ $page->localized('title') }}">
+                                @php $coverUrl = (isset($page) && $page->cover_image) ? publicStorageImageUrl($page->cover_image) : null; @endphp
+                                @if($coverUrl)
+                                    <img src="{{ $coverUrl }}" class="img-fluid rounded mb-4" alt="{{ $headingTitle }}">
                                 @endif
                                 @if(isset($page) && $page->localized('content'))
                                     {!! $page->localized('content') !!}
                                 @else
-                                    <div class="alert alert-secondary mb-0">একাডেমিক ক্যালেন্ডার দ্রুত আপলোড করা হবে।</div>
+                                    <div class="alert alert-secondary mb-0">{{ $isBn ? 'একাডেমিক ক্যালেন্ডার দ্রুত আপলোড করা হবে।' : 'Academic calendar will be uploaded soon.' }}</div>
                                 @endif
                             </div>
-                            <div class="row">
-                                <div class="col-md-6 d-flex align-items-center">
-                                    <button onclick="history.go(-1)" class="btn text-light" style="background-color: var(--dark-color);">
-                                        <i class="fas fa-arrow-left me-2"></i> Back
-                                    </button>
-                                </div>
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 d-print-none">
+                                <button onclick="history.go(-1)" class="btn text-light" style="background-color: var(--dark-color);">
+                                    <i class="fas fa-arrow-left me-2"></i> {{ $isBn ? 'পেছনে যান' : 'Back' }}
+                                </button>
+                                <button onclick="window.print()" class="btn text-light" style="background-color: var(--primary-color);">
+                                    <i class="fas fa-print me-2"></i> {{ $isBn ? 'প্রিন্ট করুন' : 'Print Calendar' }}
+                                </button>
                             </div>
                         </div>
                     </div>

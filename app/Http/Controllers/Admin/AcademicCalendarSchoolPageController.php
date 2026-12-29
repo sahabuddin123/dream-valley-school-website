@@ -45,6 +45,18 @@ class AcademicCalendarSchoolPageController extends Controller
         $page->fill($data);
         $page->save();
 
+        // Sync generic CMS Page row so /calendar-school reflects edits immediately
+        \App\Models\Page::where('slug', 'academic-calendar-school')->update([
+            'title' => $page->title,
+            'title_en' => $page->title_en,
+            'title_bn' => $page->title_bn,
+            'content' => $page->content,
+            'content_en' => $page->content_en,
+            'content_bn' => $page->content_bn,
+            'cover_image' => $page->cover_image,
+            'is_active' => $page->is_active,
+        ]);
+
         return redirect()->back()->with('success', 'Academic calendar (school) page updated');
     }
 }
